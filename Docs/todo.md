@@ -13,6 +13,14 @@ CT (priority order)
 - Waldorf Pulse 2 support (CT 2026-10-17): a layouts/pulse2.txt - every sound parameter has a CC (range, value names, channel), the external input as osc 3 shape EXT; take the CC table from Waldorf's published Pulse 2 manual, not from anything else (repo is public); where the instrument behaves differently from the manual, confirm it on the hardware and document it as observed behaviour
 - Pulse 2 sound dumps (CT 2026-10-17): request and save single sounds and DUMP ALL SOUNDS as .syx through the layout, the way the other synths back up; Pulse2Alike will import them for A/B against the instrument
 
+Converge on the AllAlike panels (CT 2026-11-23; after the current priority) - the rules are AllAlike/Docs/panel-layout.md
+
+- Supernova II in full: rebuild layouts/sn2.txt from Sn2Alike - the same tabs, sections, names, order and colours, and the program dump map from its patch code (sn2.txt today is two CCs and no SysEx); confirm on the hardware
+- Restyle the existing layouts (Voyager, Minitaur, Z1, Kronos) to the AllAlike rules: controls left to right in signal order, uppercase section titles, the shared section colours (PLAY rose, OUTPUT sage, CONTROL wheat, PLUG-IN steel blue), global settings as the last tab
+- New layouts generated from an Alike's tables where SynthEdit has none: Pulse 2 (Pulse2Alike; replaces the hand-written CC plan above) and Nord Lead 3 (Nl3Alike)
+- Renderer to match (decide whether to share through SynthLib): two-option flip buttons, a list only for 3+, OFF/REST/BYPASS dimmed, values in units while dragging, text shrinking to fit, grey only for unavailable
+- Layout keywords the above needs and the parser lacks: a section colour by shared name, a unit or law per dial (ms, Hz, dB, semitones), a button kind for two-option controls
+
 Bugs
 
 - Ultimately, a plugin similar to Minitaur, which could restore the full state of a synth from Ableton/Cubase project would be great. Long term plan...
@@ -67,3 +75,10 @@ Kronos
 - Remaining EXi engines' pages (MOD-7, CX-3, STR-1, MS-20EX, PolysixEX, SGX-1, EP-1, HD-1), then Combi and Global
 - Raise PANEL_MAX_SECTIONS (64; 45 used) before more engines - first move each dial's own copy of its value names to shared names=@list references, as the memory cost scales with it
 - Store Patch / bank operations for the Kronos (Object Dump protocol), not just the edit buffer
+
+Supernova II
+
+- `layouts/sn2.txt` has two dials (Cutoff, Resonance). What is known now (owner 2026-11-22) would make it a whole editor: the program's two edit-buffer messages (command 00, 286 bytes, then 1E, 88 bytes; format byte 09) and every field's byte, mask and offset, as `AllAlike/Sn2Alike/Docs/program-format.md` lists them; the device byte is the instrument's Global MIDI channel less 1, and it refuses any other. Only the edit buffer is ever written, never command 02 (flash)
+- First see whether the layout format can describe a device with no single-parameter message, where an edit sends the whole edit buffer (two messages) and fields share bytes
+- Then take the panel from Sn2Alike's pages, values in their units where Sn2Alike shows them
+- The same for the other devices the plug-ins have taught us about: Nord Lead 3, Virus TI, Pulse 2 - each a layout, the maps in each Alike's docs; buttons of two options flip rather than open a list
