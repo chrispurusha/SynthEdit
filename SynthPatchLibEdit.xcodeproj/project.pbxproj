@@ -115,7 +115,7 @@
 			name = SynthPatchLibEdit;
 			packageProductDependencies = (
 			);
-			productName = Z1Edit;
+			productName = SynthPatchLibEdit;
 			productReference = A088B1A4FCCE2CC700DD4947 /* SynthPatchLibEdit.app */;
 			productType = "com.apple.product-type.application";
 		};
@@ -374,7 +374,7 @@
 					"$(PROJECT_DIR)/../SynthLib/build/libglfw3.a",
 					"$(PROJECT_DIR)/../SynthLib/build/libfreetype.a",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = Purusha.Z1Edit;
+				PRODUCT_BUNDLE_IDENTIFIER = Purusha.SynthPatchLibEdit;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				REGISTER_APP_GROUPS = YES;
@@ -440,7 +440,7 @@
 					"$(PROJECT_DIR)/../SynthLib/build/libglfw3.a",
 					"$(PROJECT_DIR)/../SynthLib/build/libfreetype.a",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = Purusha.Z1Edit;
+				PRODUCT_BUNDLE_IDENTIFIER = Purusha.SynthPatchLibEdit;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				RUNTIME_EXCEPTION_ALLOW_DYLD_ENVIRONMENT_VARIABLES = NO;

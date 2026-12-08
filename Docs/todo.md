@@ -6,6 +6,7 @@ Built-but-unchecked work goes in to-test.md.
 
 CT (priority order)
 
+- App icon still reads "Synth Edit" (CT 2026-12-08): asking the original creator for a SynthPatchLibEdit version (Resources/Assets.xcassets AppIcon; the Windows exe has none yet)
 - The to test items below, need to go into a to-test.md, similar to G2-Edit.
 - Corruption on Voyager panel - corrupted name string. Possible when merging MIDI note data from Ableton whilst changing parameters.
 - Waldorf Pulse 2 support (CT 2026-10-17): a layouts/pulse2.txt - every sound parameter has a CC (range, value names, channel), the external input as osc 3 shape EXT; take the CC table from Waldorf's published Pulse 2 manual, not from anything else (repo is public); where the instrument behaves differently from the manual, confirm it on the hardware and document it as observed behaviour
@@ -36,7 +37,6 @@ Bugs
 - CHECK ON HARDWARE (built 2026-09-12): a no-identity synth (Voyager) shows 'Sending to X - not verified' in MIDI Ports until a knob is turned on it, then 'Connected: heard from it on Y'
 - CHECK ON HARDWARE (built 2026-09-12): an identity synth whose reply arrives on another input than the chosen one now connects, and MIDI Ports says 'heard on Y (not the chosen Z)'
 - Finish the race review: synthBackup.c's 154 statics, the panel dial values and the name cache were not examined - see findings 2026-09-02
-- SynthPatchLibEdit's layouts default is "layouts" RELATIVE TO CWD, which is / for a Finder-launched app - do-release ships the folder in the .dmg as a workaround, but bundling it in Resources and defaulting there would be the real fix
 - CHECK BY EYE (built 2026-09-12): with the Voyager loaded and no Program Change seen, Prev and Next show as dim labels with no button face; after a program change on the synth they become buttons
 - CHECK ON HARDWARE (built 2026-09-12): Voyager with a complete name cache, connect without a Program Change - a uniquely named patch shows 'Preset N (by name)' in grey and Prev/Next work; a duplicated name (e.g. two INITs) stays unknown
 - CHECK ON HARDWARE (built 2026-09-12): change preset on the Voyager, or with Prev/Next - the label turns white 'Preset N' once the dump's name agrees with the cache; Store Patch to Current Slot... is refused in every other state, with the reason

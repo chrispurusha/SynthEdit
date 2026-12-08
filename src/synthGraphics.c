@@ -33,6 +33,10 @@ extern "C" {
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
+#ifdef __APPLE__
+#include <sys/stat.h>
+#include <CoreFoundation/CoreFoundation.h>
+#endif
 #include "defs.h"
 #include "synthlibDefs.h"
 #include "types.h"
@@ -841,6 +845,43 @@ void synth_switch_device_config(const char * filename) {
     synthlib_request_redraw();
 }
 
+#ifdef __APPLE__
+
+static bool is_directory(const char * path) {
+    struct stat st;
+
+    return (stat(path, &st) == 0) && S_ISDIR(st.st_mode);
+}
+
+#endif
+
+// notes §63
+static void use_bundled_layouts_if_missing(void) {
+#ifdef __APPLE__
+    if (is_directory(gLayoutsDir)) {
+        return;
+    }
+    CFURLRef resources = CFBundleCopyResourcesDirectoryURL(CFBundleGetMainBundle());
+    char     path[1024];
+
+    if (resources == NULL) {
+        return;
+    }
+
+    if (CFURLGetFileSystemRepresentation(resources, true, (UInt8 *)path, sizeof(path))) {
+        char bundled[1100];
+
+        snprintf(bundled, sizeof(bundled), "%s/layouts", path);
+
+        if (is_directory(bundled)) {
+            strncpy(gLayoutsDir, bundled, sizeof(gLayoutsDir) - 1);
+            gLayoutsDir[sizeof(gLayoutsDir) - 1] = '\0';
+        }
+    }
+    CFRelease(resources);
+#endif
+}
+
 void synth_init_graphics(void) {
     const char * saved = get_saved_layouts_dir();
 
@@ -848,6 +889,7 @@ void synth_init_graphics(void) {
         strncpy(gLayoutsDir, saved, sizeof(gLayoutsDir) - 1);
         gLayoutsDir[sizeof(gLayoutsDir) - 1] = '\0';
     }
+    use_bundled_layouts_if_missing();
 
     if (synth_choose_config_file()) {
         synth_reload_panel_config();

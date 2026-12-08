@@ -26,7 +26,7 @@
 #define ENABLE_LOG_DEBUG            1
 
 // ── Application ──────────────────────────────────────────────────────────────
-#define WINDOW_TITLE                "Synth Edit"
+#define WINDOW_TITLE                "SynthPatchLibEdit"
 #define TARGET_FRAME_BUFF_WIDTH     (2560)
 #define TARGET_FRAME_BUFF_HEIGHT    (1440)
 

@@ -239,6 +239,14 @@ fi
 
 echo "==> bundle version $PLIST_VERSION"
 
+# The app carries its own copy of the layouts (synthGraphics.c notes §63), used when
+# no chosen folder exists; it goes in before signing, which seals it.
+if [[ ! -d layouts ]]; then
+    echo "error: no layouts/ directory - the app would ship unable to describe any device" >&2
+    exit 1
+fi
+cp -R layouts "$APP/Contents/Resources/"
+
 # --- sign ----------------------------------------------------------------
 
 # Ad-hoc signature. Not a substitute for notarization, but it keeps the bundle
@@ -260,16 +268,7 @@ STAGE=$(mktemp -d)
 cp -R "$APP" "$STAGE/"
 ln -s /Applications "$STAGE/Applications"
 
-# THE LAYOUTS TRAVEL WITH THE APP, and this is not optional packaging polish.
-# SYNTH_LAYOUTS_DIR_DEFAULT is "layouts" RELATIVE TO THE WORKING DIRECTORY
-# (synthGraphics.c), and an app launched from Finder has a working directory of
-# "/" - so a .dmg containing only the app ships an editor that can describe no
-# device at all until the user points it at a folder by hand. Shipping the folder
-# beside the app is what makes that possible; the Read Me says how.
-if [[ ! -d layouts ]]; then
-    echo "error: no layouts/ directory - the app would ship unable to describe any device" >&2
-    exit 1
-fi
+# The app has its own copy (above); this one, beside it, is for reading and editing.
 cp -R layouts "$STAGE/"
 
 cat > "$STAGE/Read Me First.txt" <<EOF

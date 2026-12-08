@@ -96,9 +96,9 @@ A project builds against whatever SynthLib is checked out, so keep it up to date
 Nothing to do by hand: each build runs `SynthLib/do-build` first, which builds the library and its third-party
 libraries when they are out of date. See `SynthLib/Docs/build.md`.
 
-### 3. Build with Xcode
+### 3. Build
 
-Open `SynthPatchLibEdit.xcodeproj` and build normally.
+`./do-build` builds a universal Release app, with the layouts inside it, and installs it in `/Applications` (`--no-install` builds only; it will not replace a running copy). Or open `SynthPatchLibEdit.xcodeproj` and build normally; either runs `../SynthLib/do-build` first.
 
 ### 4. Code formatting (optional)
 

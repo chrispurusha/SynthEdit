@@ -785,3 +785,12 @@ before. `section_width()` is the dials' run (gaps plus one spacing each, the las
 title's width, whichever is wider; the rule is drawn across it and `SECTION_GAP` separates neighbours.
 A titled graph or step grid draws its title and a rule the graph's width, then the graph below. The rule stops
 at the right margin even when a row of dials runs past it. Grid pages (column-positioned dials) ignore titles.
+
+## 63. Layouts inside the app
+
+The layouts folder is the one chosen and saved, else "layouts" relative to the working directory,
+which is / for an app started from the Finder. When that folder does not exist (a fresh install,
+or a saved folder since moved or renamed), the app uses the copy `do-build` and `do-release` put
+in its own `Contents/Resources/layouts` (2026-12-08). Nothing is saved, so a folder chosen later
+still wins. macOS only: the Windows build keeps `layouts\` beside the exe, which is the working
+directory when it is double-clicked.
