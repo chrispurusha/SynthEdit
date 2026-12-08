@@ -6,8 +6,6 @@ Built-but-unchecked work goes in to-test.md.
 
 CT (priority order)
 
-- Update check (CT 2026-11-14): ask GitHub's releases API for the newest tag at start (opt-out in prefs, at most daily), compare with the build's version, show "Update available" with a link; shared in SynthLib so every app and plug-in gets it
-- Auto-install updates (CT 2026-11-14): investigate whether it is possible - download the .dmg/.zip, verify it, replace the app or the installed plug-ins; unsigned builds mean quarantine to clear, /Library plug-in folders may need admin, a plug-in cannot be replaced while a host has it loaded, and a public repo must never fetch and run anything unverified
 - The to test items below, need to go into a to-test.md, similar to G2-Edit.
 - Corruption on Voyager panel - corrupted name string. Possible when merging MIDI note data from Ableton whilst changing parameters.
 - Waldorf Pulse 2 support (CT 2026-10-17): a layouts/pulse2.txt - every sound parameter has a CC (range, value names, channel), the external input as osc 3 shape EXT; take the CC table from Waldorf's published Pulse 2 manual, not from anything else (repo is public); where the instrument behaves differently from the manual, confirm it on the hardware and document it as observed behaviour
@@ -20,6 +18,12 @@ Converge on the AllAlike panels (CT 2026-11-23; after the current priority) - th
 - New layouts generated from an Alike's tables where SynthEdit has none: Pulse 2 (Pulse2Alike; replaces the hand-written CC plan above) and Nord Lead 3 (Nl3Alike)
 - Renderer to match (decide whether to share through SynthLib): two-option flip buttons, a list only for 3+, OFF/REST/BYPASS dimmed, values in units while dragging, text shrinking to fit, grey only for unavailable
 - Layout keywords the above needs and the parser lacks: a section colour by shared name, a unit or law per dial (ms, Hz, dB, semitones), a button kind for two-option controls
+- Apply the AllAlike work to SynthEdit (CT 2026-12-08): each Alike's parameter tables, program dump map and hardware link become that instrument's layout and librarian here - Supernova II (Sn2Alike), Virus TI (TiAlike), Pulse 2 (Pulse2Alike), Nord Lead 3 (Nl3Alike), Prophecy (ProphAlike)
+- Virus TI: a new layout generated from TiAlike's pages - CCs, single dump request and parse, parameter changes, the edit buffer only; justified from Access's published SysEx documentation
+- Librarian from the Alikes' hardware code: send to the edit buffer, store to a slot (one flash write, confirmed), request and back up a bank, names - Pulse2Alike's Store Sound to Slot and Restore are the model
+- Generate layouts from an Alike's tables rather than copy them by hand, so a correction in one reaches the other (ask before adding a tool - repo is public)
+- Test without hardware first: drive a layout over IAC against a software emulation of the instrument where one is on this machine (kept off the repo), then confirm on the real instrument
+- With the same test rig: layouts from the makers' published MIDI specs for Virus A/B/C, Waldorf microQ and Microwave XT, and Nord Lead 2X - instruments no Alike covers yet
 
 Bugs
 
