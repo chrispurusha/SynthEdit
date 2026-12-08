@@ -32,6 +32,7 @@ extern "C" {
 #include "utilsGraphics.h"
 #include "contextMenu.h"
 #include "synthlibVersion.h"
+#include "synthlibUpdate.h"
 #include "renderBackend.h"
 #include "prefs.h"
 #include "globalVars.h"
@@ -399,13 +400,21 @@ static void action_about(int index) {
     show_alert("About", synthlib_about_text("SynthEdit"));
 }
 
+static void action_check_for_updates(int index) {
+    (void)index;
+    synthlib_update_check_now();
+}
+
 static void open_help_menu(tCoord anchor) {
-    static tMenuItem items[2] = {0};
+    static tMenuItem items[3] = {0};
 
     items[0] = (tMenuItem){
         "About SynthEdit...", (tRgb)RGB_GREY_3, action_about, 0, NULL, 0, 0.0
     };
     items[1] = (tMenuItem){
+        "Check for Updates...", (tRgb)RGB_GREY_3, action_check_for_updates, 0, NULL, 0, 0.0
+    };
+    items[2] = (tMenuItem){
         NULL, (tRgb)RGB_BLACK, NULL, 0, NULL, 0, 0.0
     };
     open_context_menu(anchor, items, 0, 0.0);

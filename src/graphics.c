@@ -38,6 +38,7 @@ extern "C" {
 #include "utilsGraphics.h"
 #include "synthlibWindow.h"
 #include "synthlibPopups.h"
+#include "synthlibUpdate.h"
 #include "midiPortDialog.h"
 #include "synthGraphics.h"
 #include "panelConfig.h"
@@ -683,6 +684,7 @@ void do_graphics_loop(void) {
         // notes §17
         synth_backup_flush_pending_save();
         // notes §18
+        SYNTHLIB_UPDATE_TICK("SynthEdit", "chrispurusha/SynthEdit");
         synthlib_popups_tick();
 
         // A gesture whose release went missing never survives a frame: a stuck gDraggedDial means
