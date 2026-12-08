@@ -1,5 +1,5 @@
 /*
- * The SynthEdit application.
+ * The SynthPatchLibEdit application.
  *
  * Copyright (C) 2026 Chris Turner <chris_purusha@icloud.com>
  *
@@ -36,7 +36,7 @@
 // declaration comment (misc.h) for why it's called separately from, and well before,
 // load_saved_settings() below.
 void init_settings(void) {
-    prefs_init("SynthEdit");
+    prefs_init_renamed("SynthPatchLibEdit", "SynthEdit");   // notes §3
 }
 
 // No security-scoped bookmark needed any more (App Sandbox removed) — a plain saved path survives

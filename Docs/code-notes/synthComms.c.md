@@ -1309,7 +1309,7 @@ The instrument only accepts parameter edits for its current mode, which is the o
 
 ## 90. `gProgCache`
 
-The last Program dump the Kronos sent, decoded, kept as SynthEdit's copy of the edit buffer. Every dial
+The last Program dump the Kronos sent, decoded, kept as SynthPatchLibEdit's copy of the edit buffer. Every dial
 edit and every incoming Parameter Change writes its value back into it, so it stays current - which the
 instrument's own dump does not (a Parameter Change is not reflected in a later Current Object Dump; see
 project notes). Switching pageVariant (EXi 1 <-> EXi 2) re-reads every dial from it at the new offsets,

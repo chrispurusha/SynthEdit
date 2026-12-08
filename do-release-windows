@@ -17,9 +17,9 @@
 # Run it with the same argument as ./do-release for the same release, BEFORE the tag is made - both work
 # the next version out from the newest tag. Never creates or pushes the tag.
 #
-# Writes ONE .zip, SynthEdit-<version>-windows.zip: "Read Me First.txt" and LICENSE at the top, and a folder
+# Writes ONE .zip, SynthPatchLibEdit-<version>-windows.zip: "Read Me First.txt" and LICENSE at the top, and a folder
 # per architecture - x64 (any PC) and arm64 (Windows on ARM, Parallels on Apple silicon) - each holding that
-# architecture's SynthEdit.exe and layouts\ beside it. ./do-release runs this after the .dmg. Self-contained and unsigned: SmartScreen warns on the first run, and the Read Me
+# architecture's SynthPatchLibEdit.exe and layouts\ beside it. ./do-release runs this after the .dmg. Self-contained and unsigned: SmartScreen warns on the first run, and the Read Me
 # says what to do. Cross-built by tools/do-windows with llvm-mingw - see Docs/windows-port.md.
 
 set -e
@@ -136,7 +136,7 @@ if [[ -n $(git status --porcelain 2>/dev/null) ]]; then
 fi
 
 # Strip a leading V/v for filenames and the volume title: tags read "V0.5.0",
-# but "SynthEdit-0.5.0.zip" is the conventional artifact name.
+# but "SynthPatchLibEdit-0.5.0.zip" is the conventional artifact name.
 VERSION_CLEAN="${VERSION#[Vv]}"
 
 # --- build ---------------------------------------------------------------
@@ -147,20 +147,20 @@ LLVM_BIN=${LLVM_MINGW:-$HOME/Developer/llvm-mingw}/bin
 SYNTHLIB_COMMIT="$(git -C ../SynthLib describe --always --dirty --abbrev=12)"
 echo "==> SynthLib $SYNTHLIB_COMMIT"
 mkdir -p "$DIST"
-name="SynthEdit-$VERSION_CLEAN-windows"
+name="SynthPatchLibEdit-$VERSION_CLEAN-windows"
 mkdir -p "$STAGE/$name"
 cp LICENSE "$STAGE/$name/"
-{ cat "platform/windows/Read Me First.txt"; print "\nSynthEdit $VERSION_CLEAN for Windows, built with SynthLib $SYNTHLIB_COMMIT"; } \
+{ cat "platform/windows/Read Me First.txt"; print "\nSynthPatchLibEdit $VERSION_CLEAN for Windows, built with SynthLib $SYNTHLIB_COMMIT"; } \
     | sed 's/$/\r/' > "$STAGE/$name/Read Me First.txt"   # CRLF, for Notepad on older Windows
 
 for arch in x64 arm64; do
     triple=$([[ $arch == arm64 ]] && echo aarch64 || echo x86_64)
     out=build-cross-$triple
-    exe=$out/SynthEdit.exe
+    exe=$out/SynthPatchLibEdit.exe
 
     echo "==> clean Release build, Windows $arch"
     rm -f $exe   # the app is always rebuilt; GLFW and FreeType in $out/deps are kept
-    SYNTHEDIT_WIN_VERSION="$VERSION" ./tools/do-windows $arch | /usr/bin/grep -E '^(built|needs):'
+    SYNTHPATCHLIBEDIT_WIN_VERSION="$VERSION" ./tools/do-windows $arch | /usr/bin/grep -E '^(built|needs):'
 
     # GUI subsystem, or the user gets a console window behind the editor
     subsystem=$($LLVM_BIN/llvm-objdump -p $exe | awk '/^Subsystem/ {print $2}')
@@ -177,7 +177,7 @@ for arch in x64 arm64; do
     fi
 
     mkdir -p "$STAGE/$name/$arch"
-    cp $exe "$STAGE/$name/$arch/SynthEdit.exe"
+    cp $exe "$STAGE/$name/$arch/SynthPatchLibEdit.exe"
     cp -R layouts "$STAGE/$name/$arch/layouts"
 done
 
@@ -187,5 +187,5 @@ rm -f "$zip"
 
 echo
 echo "done: $zip ($(du -h "$zip" | cut -f1))"
-echo "contents: x64\\ and arm64\\ (SynthEdit.exe, layouts\\), Read Me First.txt, LICENSE"
+echo "contents: x64\\ and arm64\\ (SynthPatchLibEdit.exe, layouts\\), Read Me First.txt, LICENSE"
 echo "signature: none - SmartScreen warns on first run (More info > Run anyway)"

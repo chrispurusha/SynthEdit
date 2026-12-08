@@ -1,5 +1,5 @@
 // Standalone Kronos Object Dump Request/capture, for reverse-engineering work
-// from the terminal without touching the SynthEdit app — companion to
+// from the terminal without touching the SynthPatchLibEdit app — companion to
 // moog_dump.swift, same shape, different device/protocol.
 //
 // Sends an Object Dump Request (func 0x72) for a Program (obj=0x00) at a

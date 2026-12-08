@@ -1,6 +1,6 @@
 #!/bin/zsh
 #
-# do-windows - cross-builds SynthEdit for Windows on this Mac, with llvm-mingw. The twin of
+# do-windows - cross-builds SynthPatchLibEdit for Windows on this Mac, with llvm-mingw. The twin of
 # tools\do-windows.ps1 (the build on Windows itself); see Docs/windows-port.md.
 #
 #   tools/do-windows              x64 and arm64
@@ -8,12 +8,12 @@
 #   tools/do-windows --debug      -O1, the log on a console window
 #   tools/do-windows --clean      GLFW and FreeType again too
 #
-# Result: build-cross-<arch>/SynthEdit.exe, one self-contained file, with layouts/ beside it.
+# Result: build-cross-<arch>/SynthPatchLibEdit.exe, one self-contained file, with layouts/ beside it.
 # THE SOURCES ARE THE XCODE PROJECT'S SYNCHRONIZED FOLDERS (src/, ../SynthLib/src/), less the files
 # platform/windows/swaps.txt names, plus platform/windows/*.c - the rule do-windows.ps1 applies too.
 #
-# Environment: LLVM_MINGW (default ~/Developer/llvm-mingw), SYNTHLIB_DIR, SYNTHEDIT_WIN_VERSION,
-# SYNTHEDIT_WERROR=ON.
+# Environment: LLVM_MINGW (default ~/Developer/llvm-mingw), SYNTHLIB_DIR, SYNTHPATCHLIBEDIT_WIN_VERSION,
+# SYNTHPATCHLIBEDIT_WERROR=ON.
 
 set -e
 HERE=${0:A:h}
@@ -54,10 +54,10 @@ done
 WARNINGS=(-Werror=uninitialized -Wunused-function -Wunused-variable -Werror=return-type -Wuninitialized
           -Wempty-body -Wint-conversion -Wenum-conversion -Wstrict-prototypes -Wshorten-64-to-32 -Wcomma
           -Wbool-conversion -Wconstant-conversion -Winfinite-recursion -Wunreachable-code -Wdocumentation)
-[[ $SYNTHEDIT_WERROR == ON ]] && WARNINGS+=(-Werror)
+[[ $SYNTHPATCHLIBEDIT_WERROR == ON ]] && WARNINGS+=(-Werror)
 
 if (( DEBUG )); then CONFIG=(-O1 -g -DDEBUG=1 -DENABLE_LOG_DEBUG=1); GUI=(); else CONFIG=(-Os); GUI=(-mwindows); fi
-VERSION=${SYNTHEDIT_WIN_VERSION:-$(git -C $ROOT describe --tags --always --dirty 2>/dev/null || echo 'development build')}
+VERSION=${SYNTHPATCHLIBEDIT_WIN_VERSION:-$(git -C $ROOT describe --tags --always --dirty 2>/dev/null || echo 'development build')}
 DEFS=(-DGL_SILENCE_DEPRECATION=1 -D_USE_MATH_DEFINES -D_POSIX_THREAD_SAFE_FUNCTIONS=200112L)
 [[ $VERSION != 'development build' ]] && DEFS+=("-DSYNTHLIB_VERSION_STRING=\"$VERSION\"")
 INCLUDES=(-I$SL/src -I$ROOT/src -I$WIN -isystem $THIRD/glfw/include -isystem $THIRD/freetype/include)
@@ -103,7 +103,7 @@ for ARCH in $ARCHS; do
     OBJ=$OUT/app-obj
     rm -rf $OBJ; mkdir -p $OBJ
     OBJECTS=()
-    echo "==> SynthEdit for $TRIPLE, $( (( DEBUG )) && echo Debug || echo Release) (${#SOURCES} files)"
+    echo "==> SynthPatchLibEdit for $TRIPLE, $( (( DEBUG )) && echo Debug || echo Release) (${#SOURCES} files)"
 
     for src in $SOURCES; do
         prefix=''; [[ $src == $SL/* ]] && prefix=sl_    # SynthLib and the app may share a file name
@@ -118,7 +118,7 @@ for ARCH in $ARCHS; do
     wait
     for o in $OBJECTS; do [[ -f $o ]] || { echo "error: compile failed for ${o:t}" >&2; exit 1; }; done
 
-    EXE=$OUT/SynthEdit.exe
+    EXE=$OUT/SynthPatchLibEdit.exe
     $CXX -static -o $EXE $OBJECTS $OUT/deps/libglfw3.a $OUT/deps/libfreetype.a \
          -lopengl32 -lgdi32 -luser32 -lshell32 -lole32 -lcomdlg32 -lwinmm -lpthread $GUI
 

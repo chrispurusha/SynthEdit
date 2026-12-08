@@ -1,4 +1,4 @@
-SynthEdit for Windows (experimental)
+SynthPatchLibEdit for Windows (experimental)
 ====================================
 
 WHAT IS IN HERE
@@ -9,11 +9,11 @@ WHAT IS IN HERE
 
 Each of the two folders holds the same, built for that kind of PC:
 
-  SynthEdit.exe    the editor - one file, nothing to install
+  SynthPatchLibEdit.exe    the editor - one file, nothing to install
   layouts\         the device descriptions it reads (see "LAYOUTS" below)
 
 Unpack the zip (right-click > Extract All...), copy the folder that matches
-your PC anywhere and double-click SynthEdit.exe in it. Keep the "layouts"
+your PC anywhere and double-click SynthPatchLibEdit.exe in it. Keep the "layouts"
 folder beside it, or choose another one (below). Windows 10 or 11.
 
 THE FIRST RUN - "WINDOWS PROTECTED YOUR PC"
@@ -25,15 +25,15 @@ anyway". It asks once. If Windows blocked the .zip itself, right-click the .zip
 
 MIDI
 
-SynthEdit uses Windows' own MIDI, so any class-compliant MIDI interface works
+SynthPatchLibEdit uses Windows' own MIDI, so any class-compliant MIDI interface works
 with no driver of its own.
 
 SETTING UP
 
 1. Connect both ways: the synth's MIDI OUT to your interface's IN, and the
-   interface's OUT to the synth's MIDI IN. SynthEdit reads the synth as well as
+   interface's OUT to the synth's MIDI IN. SynthPatchLibEdit reads the synth as well as
    sending to it, so one cable is not enough.
-2. Start SynthEdit and choose your synth when it asks (the Device menu
+2. Start SynthPatchLibEdit and choose your synth when it asks (the Device menu
    switches to another one later).
 3. Device > MIDI Ports... - choose the input and output the synth is on.
    Leave Channel on Automatic for synths that answer an identity request (Korg
@@ -46,7 +46,7 @@ SETTING UP
 On the synth itself:
 
   Korg Z1     Turn System Exclusive Transmit and Receive on (Global > MIDI).
-              Leave Program Change Transmit on, so SynthEdit follows program
+              Leave Program Change Transmit on, so SynthPatchLibEdit follows program
               changes made on the panel. Turn Memory Protect off before
               storing a patch to a slot.
   Korg Kronos Turn System Exclusive on in its Global MIDI settings.
@@ -62,7 +62,7 @@ and choose the interface so it connects to Windows rather than the Mac.
 
 LAYOUTS
 
-SynthEdit does not know about any synth on its own - each one is described by a
+SynthPatchLibEdit does not know about any synth on its own - each one is described by a
 plain text file in the "layouts" folder. To edit one, or add one for a synth
 nobody has written yet, copy the folder somewhere of your own (your Documents
 folder is a good choice), then choose Layouts > Choose Layouts Folder... and
@@ -70,6 +70,6 @@ point it there. It is remembered after that.
 
 LICENCES
 
-SynthEdit is free software under the GNU General Public License version 3:
-https://github.com/chrispurusha/SynthEdit . It uses GLFW (zlib) and FreeType
+SynthPatchLibEdit is free software under the GNU General Public License version 3:
+https://github.com/chrispurusha/SynthPatchLibEdit . It uses GLFW (zlib) and FreeType
 (FTL).

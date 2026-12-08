@@ -1,6 +1,6 @@
 #!/bin/zsh
 
-# Builds a universal (arm64 + x86_64) Release binary of SynthEdit and packages it as a
+# Builds a universal (arm64 + x86_64) Release binary of SynthPatchLibEdit and packages it as a
 # .dmg ready to attach to a GitHub release.
 #
 # Modelled on G2-Edit/do-release, minus the plug-in half - this project ships an
@@ -46,15 +46,15 @@ DIST="${DIST:a}"
 
 cd ${0:a:h}
 
-PROJECT="SynthEdit.xcodeproj"
-SCHEME="SynthEdit"
-APP_NAME="SynthEdit.app"
-VOL_NAME="SynthEdit"
+PROJECT="SynthPatchLibEdit.xcodeproj"
+SCHEME="SynthPatchLibEdit"
+APP_NAME="SynthPatchLibEdit.app"
+VOL_NAME="SynthPatchLibEdit"
 
 # OUTSIDE THE PROJECT, AND REMOVED ON THE WAY OUT.
 #
 # This used to be build/release-tmp and was left behind after every release: a
-# whole Xcode derived-data tree, some 300 MB, plus a second SynthEdit.app beside
+# whole Xcode derived-data tree, some 300 MB, plus a second SynthPatchLibEdit.app beside
 # the one in build/.
 #
 # The sharper version of this bit MidiSyncTool, where the leftover was a VST3
@@ -315,9 +315,9 @@ Security, scroll down, and click "Open Anyway".
 SETTING UP
 
 1. Connect both ways: the synth's MIDI OUT to your interface's IN, and the
-   interface's OUT to the synth's MIDI IN. SynthEdit reads the synth as well as
+   interface's OUT to the synth's MIDI IN. SynthPatchLibEdit reads the synth as well as
    sending to it, so one cable is not enough.
-2. Start SynthEdit and choose your synth when it asks (the Device menu
+2. Start SynthPatchLibEdit and choose your synth when it asks (the Device menu
    switches to another one later).
 3. Device > MIDI Ports... - choose the input and output the synth is on.
    Leave Channel on Automatic for synths that answer an identity request (Korg
@@ -330,7 +330,7 @@ SETTING UP
 On the synth itself:
 
   Korg Z1     Turn System Exclusive Transmit and Receive on (Global > MIDI).
-              Leave Program Change Transmit on, so SynthEdit follows program
+              Leave Program Change Transmit on, so SynthPatchLibEdit follows program
               changes made on the panel. Turn Memory Protect off before
               storing a patch to a slot.
   Korg Kronos Turn System Exclusive on in its Global MIDI settings.
@@ -343,7 +343,7 @@ Restore > Bank (Individual Files)... puts them back.
 
 LAYOUTS
 
-SynthEdit does not know about any synth on its own - each one is described by a
+SynthPatchLibEdit does not know about any synth on its own - each one is described by a
 plain text file in the "layouts" folder in this disk image. Copy that folder
 somewhere of your own (your Documents folder is a good choice), then in the app
 choose Layouts > Choose Layouts Folder... and point it there. It is remembered after that.
@@ -395,13 +395,13 @@ echo "architectures: $ARCHS"
 echo "contents: $APP_NAME + layouts/"
 echo "signature: ad-hoc, NOT notarized - users must clear quarantine"
 
-# The Windows half of the same release, at the same version (do-release-windows; SYNTHEDIT_RELEASE_SKIP_WINDOWS=1
+# The Windows half of the same release, at the same version (do-release-windows; SYNTHPATCHLIBEDIT_RELEASE_SKIP_WINDOWS=1
 # leaves it out)
-if [[ -z ${SYNTHEDIT_RELEASE_SKIP_WINDOWS:-} ]]; then
+if [[ -z ${SYNTHPATCHLIBEDIT_RELEASE_SKIP_WINDOWS:-${SYNTHEDIT_RELEASE_SKIP_WINDOWS:-}} ]]; then
     echo
     "${0:a:h}/do-release-windows" "$VERSION" "$DIST"
 else
-    echo "windows: NOT built (SYNTHEDIT_RELEASE_SKIP_WINDOWS was set)"
+    echo "windows: NOT built (SYNTHPATCHLIBEDIT_RELEASE_SKIP_WINDOWS was set)"
 fi
 
 if [[ -n $NEW_TAG ]]; then

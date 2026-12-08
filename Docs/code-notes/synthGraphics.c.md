@@ -299,7 +299,7 @@ this just flags the request; the MIDI thread clears it and rescans.
 Shown while a Backup > Bank (Individual Files) export or Restore > Bank
 (Individual Files) sweep is running — same idea as G2-Edit's own
 render_bank_backup_progress()/render_bank_restore_progress() (graphics.cpp
-there), collapsed into ONE overlay here since SynthEdit only ever has one
+there), collapsed into ONE overlay here since SynthPatchLibEdit only ever has one
 such sweep active at a time (both directions guard against overlapping —
 see synth_backup_bank_to_folder()/synth_backup_restore_folder()'s own
 comments, synthBackup.h) rather than G2's own backup/restore-can-run-
@@ -336,7 +336,7 @@ set by `synth_render()`, is the row's right edge - the button's own when no labe
 
 ## 25. in `synth_render_backup_progress()`
 
-RGB_GREY_9 (G2-Edit's own track colour) doesn't exist in SynthEdit's
+RGB_GREY_9 (G2-Edit's own track colour) doesn't exist in SynthPatchLibEdit's
 own synthlibDefs.h palette variant (see the #ifdef G2_EDIT split
 there) — RGB_GREY_2 used instead, darker so it reads clearly against
 both the box's own RGB_GREY_5 and the green fill.

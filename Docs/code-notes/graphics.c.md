@@ -94,7 +94,7 @@ Writes "OK\n" (DUMP/nothing else appends its own text after) or
 then deletes the command file — so a caller can poll for the command
 file's disappearance (or just the result file's own presence/mtime) to
 know when it's safe to read the result.
-App Sandbox (com.apple.security.app-sandbox — SynthEdit.entitlements)
+App Sandbox (com.apple.security.app-sandbox — SynthPatchLibEdit.entitlements)
 makes a hardcoded plain "/tmp/..." path silently unreachable: fopen() on
 one just returns NULL, no error, no crash — confirmed the hard way
 (2026-07-13) testing this exact mechanism against a real running
@@ -232,7 +232,7 @@ thread — see synth_backup_flush_pending_save()'s own comment
 Tracks which context-menu item the mouse is currently over and
 requests a redraw when it changes — contextMenu.h's own comment
 (SynthLib) explicitly documents this as required "once per frame
-from the main render loop"; SynthEdit never actually called it
+from the main render loop"; SynthPatchLibEdit never actually called it
 anywhere until now (2026-07-11 user report: the hover highlight on
 a value-menu dropdown didn't track the mouse the way it does on
 G2-Edit). A no-op cheap early-return when no menu is open
@@ -247,7 +247,7 @@ frame so a hover-dwell timer elapses while the mouse sits still. See synthlibPop
 
 ## 19. in `backdoor_poll()`
 
-The command channel is live only in a process launched with `SYNTHEDIT_BACKDOOR=1` (2026-10-05). Every
+The command channel is live only in a process launched with `SYNTHPATCHLIBEDIT_BACKDOOR=1` (2026-10-05). The name before the 2026-12-08 rename, `SYNTHEDIT_BACKDOOR=1`, still works. Every
 instance on the machine resolves the same temp directory, so with the channel always on, a test
 instance and the owner's own Xcode session took turns consuming each other's commands: a `DEVICE`
 meant for the test instance switched the owner's live session to another synth. G2-Edit's channel

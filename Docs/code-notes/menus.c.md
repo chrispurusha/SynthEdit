@@ -6,10 +6,10 @@ The longer comments from `menus.c`, moved here 2026-09-12 so the code reads clea
 
 The generic nested context menu (open_context_menu(), handle_context_menu_click(),
 update_context_menu_hover(), render_context_menu(), gContextMenu) now lives
-in SynthLib (see contextMenu.c/h) — SynthEdit used to carry its own
+in SynthLib (see contextMenu.c/h) — SynthPatchLibEdit used to carry its own
 single-level flat-grid duplicate of the same names here, which started
 colliding with SynthLib's richer nested-flyout types once SynthLib picked
-up the menu system. This file is the reserved home for SynthEdit-specific
+up the menu system. This file is the reserved home for SynthPatchLibEdit-specific
 menu-building helpers; see menus.h.
 
 ## 2. `gMenuDial`

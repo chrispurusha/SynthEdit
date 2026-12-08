@@ -1,5 +1,5 @@
 // Standalone Moog Panel Dump Request/capture, for reverse-engineering work
-// from the terminal without going through the full SynthEdit GUI app.
+// from the terminal without going through the full SynthPatchLibEdit GUI app.
 //
 // Sends the same stateRequestSysEx voyager.txt declares (F0 04 01 00 05 F7 —
 // "Panel Dump REQUEST", mode 0x05) and saves the first F0 04 01 ... reply

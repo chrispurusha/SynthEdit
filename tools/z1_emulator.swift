@@ -1,4 +1,4 @@
-// Minimal Z1 identity emulator + traffic logger, for testing SynthEdit's Z1
+// Minimal Z1 identity emulator + traffic logger, for testing SynthPatchLibEdit's Z1
 // support without real hardware connected — built 2026-07-14 to test the new
 // Korg-style "Restore Edit Buffer" (loading a Program Data Dump .syx file into the
 // live edit buffer via individual Parameter Change messages, since Z1 has no

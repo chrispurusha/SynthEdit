@@ -1,6 +1,6 @@
 // Standalone All Presets Dump Request/capture, for reverse-engineering and
 // restore-verification work from the terminal without going through the
-// full SynthEdit GUI app — companion to moog_dump.swift (Panel Dump,
+// full SynthPatchLibEdit GUI app — companion to moog_dump.swift (Panel Dump,
 // mode 0x05/0x02) and moog_preset_dump.swift (Single Preset Dump,
 // mode 0x06/0x03), for the mode 0x04/0x01 pair instead: the WHOLE bank in
 // one message, same request synth_request_all_presets_dump()

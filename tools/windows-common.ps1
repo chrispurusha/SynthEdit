@@ -102,7 +102,7 @@ function Show-Binary($t, $file) {
 }
 
 function Get-VersionString {
-    if ($env:SYNTHEDIT_WIN_VERSION) { return $env:SYNTHEDIT_WIN_VERSION }
+    if ($env:SYNTHPATCHLIBEDIT_WIN_VERSION) { return $env:SYNTHPATCHLIBEDIT_WIN_VERSION }
     if (Get-Command git -ErrorAction SilentlyContinue) {
         $v = git -C $Root describe --tags --always --dirty 2>$null
         if ($LASTEXITCODE -eq 0 -and $v) { return $v }

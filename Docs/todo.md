@@ -1,4 +1,4 @@
-SynthEdit TODO
+SynthPatchLibEdit TODO
 
 Things to do. ONE LINE PER ITEM - keep it that way.
 Measurements, reasoning and completed-work narrative go in findings.md, NOT here.
@@ -15,10 +15,10 @@ Converge on the AllAlike panels (CT 2026-11-23; after the current priority) - th
 
 - Supernova II in full: rebuild layouts/sn2.txt from Sn2Alike - the same tabs, sections, names, order and colours, and the program dump map from its patch code (sn2.txt today is two CCs and no SysEx); confirm on the hardware
 - Restyle the existing layouts (Voyager, Minitaur, Z1, Kronos) to the AllAlike rules: controls left to right in signal order, uppercase section titles, the shared section colours (PLAY rose, OUTPUT sage, CONTROL wheat, PLUG-IN steel blue), global settings as the last tab
-- New layouts generated from an Alike's tables where SynthEdit has none: Pulse 2 (Pulse2Alike; replaces the hand-written CC plan above) and Nord Lead 3 (Nl3Alike)
+- New layouts generated from an Alike's tables where SynthPatchLibEdit has none: Pulse 2 (Pulse2Alike; replaces the hand-written CC plan above) and Nord Lead 3 (Nl3Alike)
 - Renderer to match (decide whether to share through SynthLib): two-option flip buttons, a list only for 3+, OFF/REST/BYPASS dimmed, values in units while dragging, text shrinking to fit, grey only for unavailable
 - Layout keywords the above needs and the parser lacks: a section colour by shared name, a unit or law per dial (ms, Hz, dB, semitones), a button kind for two-option controls
-- Apply the AllAlike work to SynthEdit (CT 2026-12-08): each Alike's parameter tables, program dump map and hardware link become that instrument's layout and librarian here - Supernova II (Sn2Alike), Virus TI (TiAlike), Pulse 2 (Pulse2Alike), Nord Lead 3 (Nl3Alike), Prophecy (ProphAlike)
+- Apply the AllAlike work to SynthPatchLibEdit (CT 2026-12-08): each Alike's parameter tables, program dump map and hardware link become that instrument's layout and librarian here - Supernova II (Sn2Alike), Virus TI (TiAlike), Pulse 2 (Pulse2Alike), Nord Lead 3 (Nl3Alike), Prophecy (ProphAlike)
 - Virus TI: a new layout generated from TiAlike's pages - CCs, single dump request and parse, parameter changes, the edit buffer only; justified from Access's published SysEx documentation
 - Librarian from the Alikes' hardware code: send to the edit buffer, store to a slot (one flash write, confirmed), request and back up a bank, names - Pulse2Alike's Store Sound to Slot and Restore are the model
 - Generate layouts from an Alike's tables rather than copy them by hand, so a correction in one reaches the other (ask before adding a tool - repo is public)
@@ -30,17 +30,17 @@ Bugs
 - Ultimately, a plugin similar to Minitaur, which could restore the full state of a synth from Ableton/Cubase project would be great. Long term plan...
 - For voyager, controls are being sent, but not sure we're sending patches from files correctly. ...or when we request a patch to save, it's not the edit buffer patch maybe. I pulled a patch (SubAqWithPascal.syx - currently on my desktop, but when I send back to Voyager, the filter Voyager shows is 
 - Voyager APPLIES Filter Cutoff from an incoming Panel Dump (audible) but goes on REPORTING the old value - a Panel Dump reports the pot, not the loaded patch, so a restore must show the file rather than re-read
-- Device > MIDI Ports... (SynthLib's midiPortDialog, 2026-09-11) is the device UI SynthEdit lacked: input and output chosen per device configuration, overriding the layout's midiPort - built, NOT yet opened on screen or tried against a synth
+- Device > MIDI Ports... (SynthLib's midiPortDialog, 2026-09-11) is the device UI SynthPatchLibEdit lacked: input and output chosen per device configuration, overriding the layout's midiPort - built, NOT yet opened on screen or tried against a synth
 - MIDI channel is now chosen in the MIDI Ports dialogue (Auto/1-16, SynthLib 1a1b4fa, 2026-09-12): a fixed channel overrides the identity reply's and the layout's, and stops the CC auto-correct; Auto keeps both - check it with a no-identity device whose first guess is wrong
 - Scan to FIND the synth, not just the loaded layout's (owner likes it, wants more thought): send the identity request, match the reply against EVERY identity-capable layout and switch to the one that answers. Open questions: several layouts answering at once; the port choice is saved per layout scope, so which scope a scan uses; switching layout under unsaved edits; the no-identity devices (Voyager, Minitaur) can only be found by listening for their own traffic
 - CHECK ON HARDWARE (built 2026-09-12): a no-identity synth (Voyager) shows 'Sending to X - not verified' in MIDI Ports until a knob is turned on it, then 'Connected: heard from it on Y'
 - CHECK ON HARDWARE (built 2026-09-12): an identity synth whose reply arrives on another input than the chosen one now connects, and MIDI Ports says 'heard on Y (not the chosen Z)'
 - Finish the race review: synthBackup.c's 154 statics, the panel dial values and the name cache were not examined - see findings 2026-09-02
-- SynthEdit's layouts default is "layouts" RELATIVE TO CWD, which is / for a Finder-launched app - do-release ships the folder in the .dmg as a workaround, but bundling it in Resources and defaulting there would be the real fix
+- SynthPatchLibEdit's layouts default is "layouts" RELATIVE TO CWD, which is / for a Finder-launched app - do-release ships the folder in the .dmg as a workaround, but bundling it in Resources and defaulting there would be the real fix
 - CHECK BY EYE (built 2026-09-12): with the Voyager loaded and no Program Change seen, Prev and Next show as dim labels with no button face; after a program change on the synth they become buttons
 - CHECK ON HARDWARE (built 2026-09-12): Voyager with a complete name cache, connect without a Program Change - a uniquely named patch shows 'Preset N (by name)' in grey and Prev/Next work; a duplicated name (e.g. two INITs) stays unknown
 - CHECK ON HARDWARE (built 2026-09-12): change preset on the Voyager, or with Prev/Next - the label turns white 'Preset N' once the dump's name agrees with the cache; Store Patch to Current Slot... is refused in every other state, with the reason
-- CHECK ON HARDWARE (built 2026-09-12, ONE flash write): Store Patch to Current Slot... on a confirmed preset, after an edit and after a rename in SynthEdit - confirm dialog names the slot, the write lands, the cache takes the new name
+- CHECK ON HARDWARE (built 2026-09-12, ONE flash write): Store Patch to Current Slot... on a confirmed preset, after an edit and after a rename in SynthPatchLibEdit - confirm dialog names the slot, the write lands, the cache takes the new name
 - CHECK ON HARDWARE (Z1, built 2026-10-07): change program on the Z1's panel - the label shows e.g. "B042 (unconfirmed)", then "B042" once the dump's name agrees with the name cache; Prev/Next step across A127 -> B000
 - CHECK ON HARDWARE (Z1, built 2026-10-07): connect to a Z1 just powered up (on A000) with no name cache - the label shows "A000 (by name)" after one Program Dump; with Program Change Transmit off it says so instead
 - CHECK ON HARDWARE (Z1, built 2026-10-07): set a non-default Program Bank Select Map on the Z1 (e.g. B = 0/5), reconnect - Prev/Next and Load from Bank still land on the right bank
@@ -54,9 +54,9 @@ Bugs
 - Section titles (built 2026-11-07, every Z1 page): titles for the Voyager, Kronos, Minitaur and Supernova II layouts
 - Rows wider than the window run off the right edge (Z1 Control > Controllers, Multi Timbre MIDI Filter): wrap a section's dials, or split those rows narrower in the generator
 - Grid/table control for the other big tables (User Scale 2, user group names, program-select maps): the `steps` element covers bit rows and bars; these want a value-per-cell table
-- CHECK BY HAND (Z1, built 2026-10-20): in Multi mode on the Z1, turn a timbre's knob - the matching Timbre tab follows; edit Multi Effects and Arpeggio from SynthEdit and hear them
+- CHECK BY HAND (Z1, built 2026-10-20): in Multi mode on the Z1, turn a timbre's knob - the matching Timbre tab follows; edit Multi Effects and Arpeggio from SynthPatchLibEdit and hear them
 - Z1: Global's User Scale 2 (128 notes), the 16 user group names and the MIDI program-select maps - tables too big for dials (see the grid/table item)
-- CHECK ON HARDWARE (Z1, built 2026-10-07, writes Global): edit a Global or MIDI setting from SynthEdit (group 0) and read it back - reading is confirmed, writing not tried
+- CHECK ON HARDWARE (Z1, built 2026-10-07, writes Global): edit a Global or MIDI setting from SynthPatchLibEdit (group 0) and read it back - reading is confirmed, writing not tried
 - CHECK BY HAND (Z1, built 2026-10-07): drag the envelope points on EG 1-4 and Amp > EG - times move sideways, levels up and down, Shift locks to one direction; the dials follow
 - Z1: the PE knobs' Parameter list beyond entry 158 names the current oscillator model's own parameters; it shows "OSC Model n" for now
 

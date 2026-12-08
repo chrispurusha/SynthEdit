@@ -453,7 +453,7 @@ no-op unless a capture is actually waiting to show its save dialog.
 Read by synth_render() (synthGraphics.cpp) each frame to draw a progress
 overlay — same idea as G2-Edit's own render_bank_backup_progress()/
 render_bank_restore_progress() (graphics.cpp there), collapsed into ONE
-overlay in SynthEdit's own render code since only one of these sweeps can
+overlay in SynthPatchLibEdit's own render code since only one of these sweeps can
 ever be active at a time (synth_backup_bank_to_folder()/
 synth_backup_restore_folder() both guard against starting while the
 other is already running). Each returns false (leaves the out params

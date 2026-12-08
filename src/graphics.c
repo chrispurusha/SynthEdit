@@ -1,5 +1,5 @@
 /*
- * The SynthEdit application.
+ * The SynthPatchLibEdit application.
  *
  * Copyright (C) 2026 Chris Turner <chris_purusha@icloud.com>
  *
@@ -239,14 +239,14 @@ static void render_frame(GLFWwindow * win) {
 static const char * backdoor_cmd_path(void) {
     static char path[1088];
 
-    snprintf(path, sizeof(path), "%ssynthedit_cmd.txt", synth_temp_dir());
+    snprintf(path, sizeof(path), "%ssynthpatchlibedit_cmd.txt", synth_temp_dir());
     return path;
 }
 
 static const char * backdoor_result_path(void) {
     static char path[1088];
 
-    snprintf(path, sizeof(path), "%ssynthedit_result.txt", synth_temp_dir());
+    snprintf(path, sizeof(path), "%ssynthpatchlibedit_result.txt", synth_temp_dir());
     return path;
 }
 
@@ -594,8 +594,11 @@ static void backdoor_poll(GLFWwindow * win) {
     static int   enabled   = -1;
 
     if (enabled < 0) {
-        const char * env = getenv("SYNTHEDIT_BACKDOOR");
+        const char * env = getenv("SYNTHPATCHLIBEDIT_BACKDOOR");
 
+        if (env == NULL) {
+            env = getenv("SYNTHEDIT_BACKDOOR");   // the name before 2026-12-08
+        }
         enabled = (env && (strcmp(env, "1") == 0)) ? 1 : 0;
     }
 
@@ -684,7 +687,7 @@ void do_graphics_loop(void) {
         // notes §17
         synth_backup_flush_pending_save();
         // notes §18
-        SYNTHLIB_UPDATE_TICK("SynthEdit", "chrispurusha/SynthEdit");
+        SYNTHLIB_UPDATE_TICK("SynthPatchLibEdit", "chrispurusha/SynthPatchLibEdit");
         synthlib_popups_tick();
 
         // A gesture whose release went missing never survives a frame: a stuck gDraggedDial means

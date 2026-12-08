@@ -1,5 +1,5 @@
 /*
- * The SynthEdit application.
+ * The SynthPatchLibEdit application.
  *
  * Copyright (C) 2026 Chris Turner <chris_purusha@icloud.com>
  *

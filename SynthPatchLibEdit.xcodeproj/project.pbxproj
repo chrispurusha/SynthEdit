@@ -21,7 +21,7 @@
 		A02FC5D62D01F68C0084A230 /* CoreMIDI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreMIDI.framework; path = System/Library/Frameworks/CoreMIDI.framework; sourceTree = SDKROOT; };
 		A02FC5D82D01F6C20084A230 /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = System/Library/Frameworks/Cocoa.framework; sourceTree = SDKROOT; };
 		A02FC5DD2D01F7840084A230 /* Quartz.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Quartz.framework; path = System/Library/Frameworks/Quartz.framework; sourceTree = SDKROOT; };
-		A088B1A4FCCE2CC700DD4947 /* SynthEdit.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SynthEdit.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A088B1A4FCCE2CC700DD4947 /* SynthPatchLibEdit.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SynthPatchLibEdit.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A0AA1000FCCE2EA000DD4947 /* IOKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = IOKit.framework; path = System/Library/Frameworks/IOKit.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
@@ -74,7 +74,7 @@
 		A045332CFCFF6E5F004E572A /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				A088B1A4FCCE2CC700DD4947 /* SynthEdit.app */,
+				A088B1A4FCCE2CC700DD4947 /* SynthPatchLibEdit.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -95,9 +95,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		A088B1A3FCCE2CC700DD4947 /* SynthEdit */ = {
+		A088B1A3FCCE2CC700DD4947 /* SynthPatchLibEdit */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = A088B1B2FCCE2CC900DD4947 /* Build configuration list for PBXNativeTarget "SynthEdit" */;
+			buildConfigurationList = A088B1B2FCCE2CC900DD4947 /* Build configuration list for PBXNativeTarget "SynthPatchLibEdit" */;
 			buildPhases = (
 				4E7271A8C3801D4706530CA3 /* Build SynthLib */,
 				A088B1A0FCCE2CC700DD4947 /* Sources */,
@@ -112,11 +112,11 @@
 				A04E4EEAFCCE334E00468BB7 /* src */,
 				A0F1C0012FD5A00100DD4947 /* Resources */,
 			);
-			name = SynthEdit;
+			name = SynthPatchLibEdit;
 			packageProductDependencies = (
 			);
 			productName = Z1Edit;
-			productReference = A088B1A4FCCE2CC700DD4947 /* SynthEdit.app */;
+			productReference = A088B1A4FCCE2CC700DD4947 /* SynthPatchLibEdit.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -133,7 +133,7 @@
 					};
 				};
 			};
-			buildConfigurationList = A045292DFCFF6E5F004E572A /* Build configuration list for PBXProject "SynthEdit" */;
+			buildConfigurationList = A045292DFCFF6E5F004E572A /* Build configuration list for PBXProject "SynthPatchLibEdit" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -147,7 +147,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				A088B1A3FCCE2CC700DD4947 /* SynthEdit */,
+				A088B1A3FCCE2CC700DD4947 /* SynthPatchLibEdit */,
 			);
 		};
 /* End PBXProject section */
@@ -352,9 +352,9 @@
 					"$(PROJECT_DIR)/../SynthLib/ThirdParty/freetype/include",
 				);
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
-				INFOPLIST_KEY_NSDesktopFolderUsageDescription = "SynthEdit opens and saves patches, dumps and backups in the folders you browse to.";
-				INFOPLIST_KEY_NSDocumentsFolderUsageDescription = "SynthEdit opens and saves patches, dumps and backups in the folders you browse to.";
-				INFOPLIST_KEY_NSDownloadsFolderUsageDescription = "SynthEdit opens and saves patches, dumps and backups in the folders you browse to.";
+				INFOPLIST_KEY_NSDesktopFolderUsageDescription = "SynthPatchLibEdit opens and saves patches, dumps and backups in the folders you browse to.";
+				INFOPLIST_KEY_NSDocumentsFolderUsageDescription = "SynthPatchLibEdit opens and saves patches, dumps and backups in the folders you browse to.";
+				INFOPLIST_KEY_NSDownloadsFolderUsageDescription = "SynthPatchLibEdit opens and saves patches, dumps and backups in the folders you browse to.";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INFOPLIST_KEY_NSMainNibFile = MainMenu;
 				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
@@ -419,9 +419,9 @@
 					"$(PROJECT_DIR)/../SynthLib/ThirdParty/freetype/include",
 				);
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
-				INFOPLIST_KEY_NSDesktopFolderUsageDescription = "SynthEdit opens and saves patches, dumps and backups in the folders you browse to.";
-				INFOPLIST_KEY_NSDocumentsFolderUsageDescription = "SynthEdit opens and saves patches, dumps and backups in the folders you browse to.";
-				INFOPLIST_KEY_NSDownloadsFolderUsageDescription = "SynthEdit opens and saves patches, dumps and backups in the folders you browse to.";
+				INFOPLIST_KEY_NSDesktopFolderUsageDescription = "SynthPatchLibEdit opens and saves patches, dumps and backups in the folders you browse to.";
+				INFOPLIST_KEY_NSDocumentsFolderUsageDescription = "SynthPatchLibEdit opens and saves patches, dumps and backups in the folders you browse to.";
+				INFOPLIST_KEY_NSDownloadsFolderUsageDescription = "SynthPatchLibEdit opens and saves patches, dumps and backups in the folders you browse to.";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INFOPLIST_KEY_NSMainNibFile = MainMenu;
 				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
@@ -457,7 +457,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		A045292DFCFF6E5F004E572A /* Build configuration list for PBXProject "SynthEdit" */ = {
+		A045292DFCFF6E5F004E572A /* Build configuration list for PBXProject "SynthPatchLibEdit" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				A045372CFCFF6E5F004E572A /* Debug */,
@@ -466,7 +466,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		A088B1B2FCCE2CC900DD4947 /* Build configuration list for PBXNativeTarget "SynthEdit" */ = {
+		A088B1B2FCCE2CC900DD4947 /* Build configuration list for PBXNativeTarget "SynthPatchLibEdit" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				A088B1B0FCCE2CC900DD4947 /* Debug */,

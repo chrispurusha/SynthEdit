@@ -1,13 +1,13 @@
-# do-windows.ps1 - builds SynthEdit ON WINDOWS, with llvm-mingw. The native twin of tools/do-windows
+# do-windows.ps1 - builds SynthPatchLibEdit ON WINDOWS, with llvm-mingw. The native twin of tools/do-windows
 # (which cross-builds on the Mac); see Docs/windows-port.md.
 #
 #   powershell -ExecutionPolicy Bypass -File tools\do-windows.ps1 [-Arch arm64|x64] [-Debug] [-Clean]
 #
-# Result: build-win-<arch>\SynthEdit.exe, one self-contained file, with layouts\ beside it.
+# Result: build-win-<arch>\SynthPatchLibEdit.exe, one self-contained file, with layouts\ beside it.
 # Release (the default) is a GUI program at -Os; -Debug keeps the console window for the log, at -O1.
 # GLFW and FreeType are compiled from SynthLib\ThirdParty once per architecture - no CMake.
 #
-# Environment: LLVM_MINGW, SYNTHEDIT_WIN_VERSION (the About box), SYNTHEDIT_WERROR=ON.
+# Environment: LLVM_MINGW, SYNTHPATCHLIBEDIT_WIN_VERSION (the About box), SYNTHPATCHLIBEDIT_WERROR=ON.
 
 param([string]$Arch = $(if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'arm64' } else { 'x64' }),
       [switch]$Debug, [switch]$Clean)
@@ -32,7 +32,7 @@ $warnings = @('-Werror=uninitialized', '-Wunused-function', '-Wunused-variable',
               '-Wuninitialized', '-Wempty-body', '-Wint-conversion', '-Wenum-conversion', '-Wstrict-prototypes',
               '-Wshorten-64-to-32', '-Wcomma', '-Wbool-conversion', '-Wconstant-conversion',
               '-Winfinite-recursion', '-Wunreachable-code', '-Wdocumentation')
-if ($env:SYNTHEDIT_WERROR -eq 'ON') { $warnings += '-Werror' }
+if ($env:SYNTHPATCHLIBEDIT_WERROR -eq 'ON') { $warnings += '-Werror' }
 
 $config = @(if ($Debug) { '-O1', '-g', '-DDEBUG=1', '-DENABLE_LOG_DEBUG=1' } else { '-Os' })    # @(): one item stays an array
 $version = Get-VersionString
@@ -47,7 +47,7 @@ $obj = "$($t.Out)\app-obj"
 if (Test-Path $obj) { Remove-Item -Recurse -Force $obj }
 New-Item -ItemType Directory -Force $obj | Out-Null
 
-Write-Host "==> SynthEdit for $($t.Triple), $(if ($Debug) { 'Debug' } else { 'Release' }) ($($sources.Count) files)"
+Write-Host "==> SynthPatchLibEdit for $($t.Triple), $(if ($Debug) { 'Debug' } else { 'Release' }) ($($sources.Count) files)"
 $jobs = @()
 foreach ($s in $sources) {
     $isCxx = $s.EndsWith('.cpp')
@@ -58,7 +58,7 @@ foreach ($s in $sources) {
 }
 Invoke-Compile $jobs
 
-$exe = "$($t.Out)\SynthEdit.exe"
+$exe = "$($t.Out)\SynthPatchLibEdit.exe"
 $gui = @(if (-not $Debug) { '-mwindows' })    # a Release .exe opens no console window
 & $t.CXX -static -o $exe @($jobs | ForEach-Object Obj) $libs `
     -lopengl32 -lgdi32 -luser32 -lshell32 -lole32 -lcomdlg32 -lwinmm -lpthread @gui

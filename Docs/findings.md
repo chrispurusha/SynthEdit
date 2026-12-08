@@ -1,4 +1,4 @@
-SynthEdit FINDINGS
+SynthPatchLibEdit FINDINGS
 
 Completed work, measurements, and the traps that cost real time.
 One entry per finding, newest first.
@@ -16,7 +16,7 @@ Checked on the owner's Z1 through the Cirklon, edit buffers only, each put back 
 - PARAMETER CHANGE GROUPS. Multi Set is group 2 and the arpeggio pattern group 3 - the Korg spec's table
   has them the other way round, and defs.h had copied its binary "10"/"11" as hex 0x10/0x11 (unused).
   Neither group sends a Data Load reply to a Parameter Change.
-- From SynthEdit: Timbre 2 Detune set to +3 reached the Z1 at Multi dump byte 35 with Timbre 1 untouched,
+- From SynthPatchLibEdit: Timbre 2 Detune set to +3 reached the Z1 at Multi dump byte 35 with Timbre 1 untouched,
   and stayed +3 on its tab after switching to Timbre 1 and back; Arpeggio Sort Off reached byte 18.
 - The Timbre 1/2 values, Effect 1 = Phaser and Effect 2 = Chorus all matched the raw dump.
 
@@ -90,7 +90,7 @@ Seen working: the reply to Mode Request moves the tab on connect. NOT yet seen: 
 front-panel mode press (needs someone at the instrument).
 
 Both EXi slots from one set of dials ("pageVariant", panelConfig.h notes §48): the EXi 2 tab shows
-EXi 1's pages retargeted to TYP 12 and dump +1052. SynthEdit now keeps its own copy of the Program
+EXi 1's pages retargeted to TYP 12 and dump +1052. SynthPatchLibEdit now keeps its own copy of the Program
 dump (synthComms.c notes §90), written back on every edit and every incoming Parameter Change, so
 each slot keeps its own values - checked on JMJ THEREMIN, slot values swapped and restored. The slot
 tab names the engine loaded ("tabLabel", from Algorithm Type at 2857 / 3909) and AL-1 pages only
@@ -100,7 +100,7 @@ showIf its "values" were AL-1 dials reading an empty slot.
 Smaller fixes the same day: Kronos program names padded with NULs showed trailing "?????"
 (extract_prog_info() now stops at the first NUL); layout files gained names=@list, appending list
 lines, dumpSigned=1 and 32 tokens per line; the backdoor command channel is live only with
-SYNTHEDIT_BACKDOOR=1 (graphics.c notes §19) after a test instance's DEVICE command switched the
+SYNTHPATCHLIBEDIT_BACKDOOR=1 (graphics.c notes §19) after a test instance's DEVICE command switched the
 owner's own session to another synth.
 
 Next: Global (needs the Global dump - object 3 - requested, decoded and cached separately before its
@@ -110,7 +110,7 @@ section, the other engines (raise PANEL_MAX_SECTIONS first, 64 with 45 used), gr
 
 2026-09-12  CURRENT PRESET FROM THE PATCH NAME, AND STORE TO CURRENT SLOT
 ------------------------------------------------------------------------------------------------------
-The Voyager never says which preset it is on. SynthEdit only knew when a Program Change went past, so
+The Voyager never says which preset it is on. SynthPatchLibEdit only knew when a Program Change went past, so
 Prev/Next were often dead. Now each Panel Dump's name is also matched against the name cache. A name
 that belongs to exactly one preset makes that preset current; two or more leave it unknown. The panel
 shows "Preset N (by name)" in grey beside Sync, and Prev/Next work from it.
@@ -138,7 +138,7 @@ THE ARCHITECTURE, which is the thing to know before reading any of the rest:
   run on the CoreMIDI callback thread, and there is NO MIDI -> UI queue at all - only gToMidiThread
   going the other way. So every incoming message mutates shared state directly on the CoreMIDI
   thread while the render thread reads it. That is the same shape as EmuUtility, and deliberate for
-  the same reason: what SynthEdit reports upward is coalescing dirty state, which must collapse N
+  the same reason: what SynthPatchLibEdit reports upward is coalescing dirty state, which must collapse N
   updates into one redraw, and a queue would enqueue N.
 
 CHECKED, AND SOUND - recorded so nobody "fixes" them:

@@ -84,7 +84,7 @@ scrollDial      f1cut
 # 424) is on - so the current program is known exactly from the first change.
 # The Bank Select values are the user's own Program Bank Select Map (MIDI
 # params 426-429), read from the MIDI dump (the 'midi' dumpBlock) at connect;
-# the defaults below are what SynthEdit sends until that dump arrives. Before
+# the defaults below are what SynthPatchLibEdit sends until that dump arrives. Before
 # the first change, a name match decides, and the program the Z1 powers up on
 # (A000) is checked against the edit buffer's name with one Program Dump.
 bankSelect            A 0 0

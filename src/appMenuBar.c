@@ -1,5 +1,5 @@
 /*
- * The SynthEdit application.
+ * The SynthPatchLibEdit application.
  *
  * Copyright (C) 2026 Chris Turner <chris_purusha@icloud.com>
  *
@@ -397,7 +397,7 @@ static void open_restore_menu(tCoord anchor) {
 // preference now, so "it looks wrong" and "it looks wrong on Metal" are different reports.
 static void action_about(int index) {
     (void)index;
-    show_alert("About", synthlib_about_text("SynthEdit"));
+    show_alert("About", synthlib_about_text("SynthPatchLibEdit"));
 }
 
 static void action_check_for_updates(int index) {
@@ -412,7 +412,7 @@ static void open_help_menu(tCoord anchor) {
         "Check for Updates...", (tRgb)RGB_GREY_3, action_check_for_updates, 0, NULL, 0, 0.0
     };
     items[1] = (tMenuItem){
-        "About SynthEdit...", (tRgb)RGB_GREY_3, action_about, 0, NULL, 0, 0.0
+        "About SynthPatchLibEdit...", (tRgb)RGB_GREY_3, action_about, 0, NULL, 0, 0.0
     };
     items[2] = (tMenuItem){
         NULL, (tRgb)RGB_BLACK, NULL, 0, NULL, 0, 0.0

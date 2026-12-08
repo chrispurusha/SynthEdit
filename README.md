@@ -1,6 +1,8 @@
-# SynthEdit
+# SynthPatchLibEdit
 
-A GUI editor for macOS and Windows (experimental), built to support a variety of synthesizers. Synth-specific data — panel layout, controls, SysEx identity — lives in per-device layout files (see `layouts/`), not hardcoded in the app. Work in progress.
+An editor and librarian for hardware synthesizers, for macOS and Windows (experimental), built to support a variety of synthesizers. Synth-specific data — panel layout, controls, SysEx identity — lives in per-device layout files (see `layouts/`), not hardcoded in the app. Work in progress.
+
+It was called SynthEdit until December 2026. Settings carry over on the first launch, and the old GitHub address still leads here.
 
 ## What it supports today
 
@@ -84,7 +86,7 @@ SynthLib is a shared checkout beside this project, not part of it:
 
 ```
 git clone --recurse-submodules https://github.com/chrispurusha/SynthLib.git
-git clone https://github.com/chrispurusha/SynthEdit.git
+git clone https://github.com/chrispurusha/SynthPatchLibEdit.git
 ```
 
 A project builds against whatever SynthLib is checked out, so keep it up to date with `git -C ../SynthLib pull`.
@@ -96,7 +98,7 @@ libraries when they are out of date. See `SynthLib/Docs/build.md`.
 
 ### 3. Build with Xcode
 
-Open `SynthEdit.xcodeproj` and build normally.
+Open `SynthPatchLibEdit.xcodeproj` and build normally.
 
 ### 4. Code formatting (optional)
 
