@@ -409,10 +409,10 @@ static void open_help_menu(tCoord anchor) {
     static tMenuItem items[3] = {0};
 
     items[0] = (tMenuItem){
-        "About SynthEdit...", (tRgb)RGB_GREY_3, action_about, 0, NULL, 0, 0.0
+        "Check for Updates...", (tRgb)RGB_GREY_3, action_check_for_updates, 0, NULL, 0, 0.0
     };
     items[1] = (tMenuItem){
-        "Check for Updates...", (tRgb)RGB_GREY_3, action_check_for_updates, 0, NULL, 0, 0.0
+        "About SynthEdit...", (tRgb)RGB_GREY_3, action_about, 0, NULL, 0, 0.0
     };
     items[2] = (tMenuItem){
         NULL, (tRgb)RGB_BLACK, NULL, 0, NULL, 0, 0.0
