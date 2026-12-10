@@ -6,7 +6,7 @@ Built-but-unchecked work goes in to-test.md.
 
 CT (priority order)
 
-- Next week (CT 2026-12-10): Minitaur layout checked against the instrument (connects on its USB port, answers the state request as CCs on ch 11; the request flood is fixed, synthComms.c notes §71), then the dials one by one as the Z1 was
+- Next week (CT 2026-12-10): rebuild the Minitaur layout from its own CC chart - it carries the Voyager's map (three oscillators, noise); what is known and what is not is in findings.md 2026-12-10. Get the official manual's CC table, or have CT turn each knob with the log open, then check each dial reads back
 - Next week (CT 2026-12-10): optimisations and architecture improvements across the projects, and code shared into SynthLib (the parts reader, layout parsing, MIDI port choice) - see SynthLib/TODO.md
 - App icon still reads "Synth Edit" (CT 2026-12-08): asking the original creator for a SynthPatchLibEdit version (Resources/Assets.xcassets AppIcon; the Windows exe has none yet)
 - The to test items below, need to go into a to-test.md, similar to G2-Edit.

@@ -295,3 +295,15 @@ an unavailable button showed a brighter label than an enabled one's black. Unava
 now their label alone in RGB_GREY_5, no face and no outline (draw_nav_button(), synthGraphics.c); Sync
 from synth gets the same treatment when disconnected.
 
+## 2026-12-10: Minitaur layout's controller map is the Voyager's
+
+- Connects on its own USB port ("Moog Minitaur"), channel 11, and answers `F0 04 08 1B 00 00 F7` with a burst of
+  69 CCs: 1, 3, 5, 7, 12, 13, 15-31, 33, 35, 37, 39, 44, 45, 47, 49-65, 70-73, 80-83, 85-87, 89-92, 103-108, 112.
+  That answer re-armed the request (synthComms.c notes §71) - 102 requests in half a minute, fixed.
+- The layout carries the Voyager's map: three oscillators, noise, external, octave switches on CC 74-79. 14 of its
+  controllers (CC 6, 8, 9, 10, 11, 14, 67, 68, 69, 74-79, 84, 88) are not in the Minitaur's answer, and 14 of the
+  answer (1, 33, 64, 89-92, 103-108, 112) are not in the layout. Agree so far with Moog's published chart: Cutoff
+  19/51, Resonance 21/53, the two envelopes 23-31 (LSB +32), LFO rate 3/35, glide 5/37, volume 7/39, VCO levels
+  15/47 and 16/48, VCO 2 frequency 17/49 and beat 18, VCO waves 70 and 71 (0-63 saw, 64-127 square), LFO clock
+  divider 86. The rest is to be mapped from the official manual's CC table (Appendix) or by turning each knob on
+  the instrument with the app's log open - online copies of the table are column-scrambled.
