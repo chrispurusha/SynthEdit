@@ -350,6 +350,24 @@ choose Layouts > Choose Layouts Folder... and point it there. It is remembered a
 Keeping the folder outside the app means you can edit a layout, or add one for a
 synth nobody has written yet, without rebuilding anything.
 
+WHAT EACH LAYOUT DOES (checked on the instruments, December 2026)
+
+  z1.txt         Korg Z1: edit, read and store programs, banks A and B.
+  nl3.txt        Nord Lead 3: reads the program in slot A; 61 knobs and switches
+                 edit live. The other 51 are shown but not yet editable, and
+                 slots B-D are not reachable yet.
+  sn2.txt        Novation Supernova II: reads programs from banks A-H and follows
+                 program changes; an edit sends the whole program to the edit
+                 buffer (never to memory). The first edit replaces anything
+                 unsaved on the synth. Oscillator Shape and Unison are not in
+                 the layout yet, and at connect it shows A000 until a program
+                 changes.
+  pulse2.txt     Waldorf Pulse 2 (its USB port): reads and edits the edit
+                 buffer; knobs reach the synth about twice a second.
+  voyager.txt, minitaur.txt, kronos.txt as in earlier releases.
+
+Please report anything that behaves differently on your instrument.
+
 REQUIREMENTS
 
 macOS 12 or later, Apple Silicon or Intel.
