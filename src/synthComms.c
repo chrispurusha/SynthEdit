@@ -1772,7 +1772,12 @@ static void synth_request_kronos_mode(void) {
     midi_send(msg, pos);
 }
 
+// notes §71: a device answering a state request with CCs (the Minitaur) must not have that answer ask again
+#define STATE_REPLY_CC_WINDOW_MS    (500.0)
+static double gStateRequestSentMs = -1.0e9;
+
 void synth_request_state_dump(void) {
+    gStateRequestSentMs = monotonic_ms();
     tPanelConfig * cfg = synth_panel_config();
 
     if (cfg->partsDump && (cfg->stateRequestSysExLen > 0)) {
@@ -2300,7 +2305,9 @@ bool synth_handle_cc(uint8_t cc, uint8_t value) {
         dial->value        = ((uint32_t)dial->ccMsbLatched << 7) | dial->ccLsbLatched;
     }
     // notes §71
-    midi_arm_state_dump_debounce();
+    if ((monotonic_ms() - gStateRequestSentMs) >= STATE_REPLY_CC_WINDOW_MS) {
+        midi_arm_state_dump_debounce();
+    }
     return true;
 }
 

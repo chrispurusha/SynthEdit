@@ -1054,6 +1054,11 @@ CC byte while actively turning. Only reachable here for INCOMING CC
 goes out via midi_send_cc() on a separate path that never calls this,
 so turning an on-screen dial doesn't also trigger a redundant refresh.
 
+A device that answers its state request WITH CCs (the Minitaur: a burst of about 70 on its channel) re-armed the
+request from its own answer, and asked again every ~264 ms for as long as it was connected - 102 requests in the
+first half minute (2026-12-10). CCs within `STATE_REPLY_CC_WINDOW_MS` (500 ms) of a request are taken as its
+answer and do not re-arm it.
+
 ## 72. `synth_flush_pending_cc()`
 
 Commits any dial's debounced CC (see hasPendingCc's own comment in
