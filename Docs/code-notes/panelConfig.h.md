@@ -900,3 +900,15 @@ share, a controller from another one moves the device's channel and every edit g
 a stray CC on channel 11 sent all the Nord Lead 3's edits to channel 11 (2026-12-10). `channelDetect no` keeps
 `midiChannel` as the layout gives it; a channel chosen in MIDI Ports still wins.
 
+## 65. `dumpFormat parts` - a program in several messages, sent back whole on an edit
+
+For a device whose program arrives as one or more SysEx messages and that has no message for one parameter, so
+an edit means sending the whole program (the Supernova II's, from 2026-12-10). Each `dumpPart` line describes one
+message: `reply` the bytes it starts with (`*` matches any byte, for the device byte), `dataAt` and `length` where
+its data is, and `send` the bytes the edited copy is sent behind (`dev` is the device byte, `gDevice.id`). A dial
+names its message with `dumpPart=<n>` (counting from 0) and its byte with `dumpOffset`, `dumpMask` and `dumpShift`
+as usual; `offset` is the byte's value at the dial's 0. `dumpProgramAt` is the reply byte holding the program
+number, so a bank of programs can answer and only the current one is kept; `dev` in `stateRequestSysEx` is the
+device byte there too. `panelNameOffset`/`panelNameLen` count from the first message's data. In a `send`, `*` copies
+the byte at the same place in the reply (the Pulse 2's device byte). `dumpChecksum <first>` appends the low seven
+bits of the sum of the sent bytes from `<first>` to the end of the data (the Pulse 2's checksum, from byte 1). synthComms.c notes §109.

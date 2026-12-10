@@ -81,6 +81,7 @@ void synth_flush_pending_cc(void);
 // for CC_DEBOUNCE_MS — see hasPendingDumpSend's own comment in panelConfig.h.
 // Call once per frame from the render loop, alongside synth_flush_pending_cc().
 void synth_flush_pending_dump_sends(void);
+void synth_flush_pending_part_sends(void);   // notes §109: "dumpFormat parts", an edited program sent back
 
 // notes §11
 void synth_flush_pending_param_send(void);

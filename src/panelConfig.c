@@ -277,6 +277,7 @@ static void parse_dial_line(const tPanelConfig * config, tPanelSection * section
             }
         } else if (strcmp(key, "offset") == 0) {
             dial->storageOffset = (int32_t)strtol(val, NULL, 0);
+            dial->value         = (uint32_t)dial->storageOffset;   // display 0 until the device says otherwise
         } else if (strcmp(key, "displayOffset") == 0) {
             dial->displayOffset = (int32_t)strtol(val, NULL, 0);
         } else if (strcmp(key, "group") == 0) {
@@ -302,6 +303,8 @@ static void parse_dial_line(const tPanelConfig * config, tPanelSection * section
             dial->nativeMax = (uint32_t)strtoul(val, NULL, 0);
         } else if (strcmp(key, "dumpOffset") == 0) {
             dial->dumpOffset = (int32_t)strtol(val, NULL, 0);
+        } else if (strcmp(key, "dumpPart") == 0) {
+            dial->dumpPart = (uint32_t)strtoul(val, NULL, 0);
         } else if (strcmp(key, "dumpShift") == 0) {
             dial->dumpShift = (uint32_t)strtoul(val, NULL, 0);
         } else if (strcmp(key, "dumpMask") == 0) {
@@ -697,11 +700,50 @@ static void process_line(tPanelConfig * config, tPanelSection ** currentSection,
         config->stateRequestSysExLen = valueCount;
 
         for (uint32_t b = 0; b < valueCount; b++) {
+            if (strcmp(tokens[1 + b], "dev") == 0) {
+                config->stateRequestDeviceAt = (int32_t)b;   // the device byte, filled in when sent
+            }
             config->stateRequestSysEx[b] = (uint8_t)strtoul(tokens[1 + b], NULL, 0);
         }
     } else if (strcmp(keyword, "dumpFormat") == 0) {
         config->moogStyleDump = (strcmp(tokens[1], "moog") == 0);
         config->bitstreamDump = (strcmp(tokens[1], "bitstream") == 0);
+        config->partsDump     = (strcmp(tokens[1], "parts") == 0);
+    } else if (strcmp(keyword, "dumpChecksum") == 0) {
+        config->dumpChecksumFrom = (int32_t)strtol(tokens[1], NULL, 0);   // "dumpChecksum <first byte>"
+    } else if (strcmp(keyword, "dumpProgramAt") == 0) {
+        config->dumpProgramAt = (int32_t)strtol(tokens[1], NULL, 0);
+    } else if (strcmp(keyword, "dumpPart") == 0) {
+        // notes §65: dumpPart reply <bytes, * any> dataAt <n> length <n> send <bytes, dev = device byte>
+        if (config->dumpPartCount >= PANEL_MAX_DUMP_PARTS) {
+            LOG_ERROR("panelConfig line %u: too many dumpPart lines (max %u)\n", lineNo, (unsigned)PANEL_MAX_DUMP_PARTS);
+        } else {
+            uint32_t at   = config->dumpPartCount++;
+            int      mode = 0;
+
+            for (uint32_t t = 1; t < tokenCount; t++) {
+                const char * k = tokens[t];
+
+                if (strcmp(k, "reply") == 0) {
+                    mode = 1;
+                } else if (strcmp(k, "send") == 0) {
+                    mode = 2;
+                } else if ((strcmp(k, "dataAt") == 0) && (t + 1 < tokenCount)) {
+                    config->dumpParts[at].dataAt = (uint32_t)strtoul(tokens[++t], NULL, 0);
+                    mode                         = 0;
+                } else if ((strcmp(k, "length") == 0) && (t + 1 < tokenCount)) {
+                    config->dumpParts[at].length = (uint32_t)strtoul(tokens[++t], NULL, 0);
+                    mode                         = 0;
+                } else if ((mode == 1) && (config->dumpParts[at].replyLen < 16)) {
+                    config->dumpParts[at].reply[config->dumpParts[at].replyLen++] = (strcmp(k, "*") == 0) ? PANEL_DUMP_ANY_BYTE : (int16_t)strtoul(k, NULL, 16);
+                } else if ((mode == 2) && (config->dumpParts[at].sendLen < 16)) {
+                    config->dumpParts[at].send[config->dumpParts[at].sendLen++] = (strcmp(k, "dev") == 0) ? PANEL_DUMP_DEVICE_BYTE
+                                                                                  : (strcmp(k, "*") == 0) ? PANEL_DUMP_COPY_BYTE : (int16_t)strtoul(k, NULL, 16);
+                } else {
+                    LOG_ERROR("panelConfig line %u: dumpPart cannot read '%s'\n", lineNo, k);
+                }
+            }
+        }
     } else if (strcmp(keyword, "dumpReplyCommand") == 0) {
         config->dumpReplyCommand = (int32_t)strtol(tokens[1], NULL, 0);
     } else if (strcmp(keyword, "dumpPayloadAt") == 0) {
@@ -913,6 +955,9 @@ bool load_panel_config(const char * path, tPanelConfig * config) {
     config->supportsKorgProgramDump = true;  // overridden by an explicit "supportsKorgProgramDump no" line — see its own field comment in panelConfig.h
     config->panelNameOffset         = -1;    // overridden by an explicit "panelNameOffset" line
     config->dumpReplyCommand        = -1;
+    config->dumpProgramAt           = -1;
+    config->dumpChecksumFrom        = -1;
+    config->stateRequestDeviceAt    = -1;
     config->presetNameOffset        = -1;    // overridden by an explicit "presetNameOffset" line
     config->bankMapReplyFunc        = -1;
     config->pcTransmitOffset        = -1;

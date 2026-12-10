@@ -670,6 +670,7 @@ void do_graphics_loop(void) {
         // patch-and-resend (e.g. Voyager's Headphone Volume) — see
         // hasPendingDumpSend's own comment in panelConfig.h.
         synth_flush_pending_dump_sends();
+        synth_flush_pending_part_sends();
         // Sends a Korg-style Parameter Change that was deferred because a
         // name-sweep request was in flight at the time — see
         // synth_flush_pending_param_send()'s own comment (synthComms.h).

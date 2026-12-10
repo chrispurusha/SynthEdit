@@ -46,6 +46,10 @@ extern "C" {
 #define PANEL_MAX_LIST_ITEMS       PANEL_MAX_NAMES // a list can feed a dial's names=@list
 #define PANEL_MAX_BANKS            8               // notes §55
 #define PANEL_MAX_DUMP_BLOCKS      8               // notes §58
+#define PANEL_MAX_DUMP_PARTS       4               // notes §65
+#define PANEL_DUMP_ANY_BYTE        (-1)            // a reply pattern byte that matches anything
+#define PANEL_DUMP_DEVICE_BYTE     (-2)            // a send prefix byte replaced by the device byte
+#define PANEL_DUMP_COPY_BYTE       (-3)            // a send prefix byte copied from the same place in the reply
 #define PANEL_MAX_LISTS            128             // notes §53 (the Z1's value tables are shared lists)
 #define PANEL_MAX_COLUMN_LABELS    32
 
@@ -152,6 +156,7 @@ typedef struct {
     int32_t  dumpOffset;
     uint32_t dumpShift;          // bits to shift right before masking (default 0)
     uint32_t dumpMask;           // mask applied after shifting (default 0xFF = whole byte)
+    uint32_t dumpPart;           // notes §65: which "dumpPart" holds dumpOffset
 
     // notes §15
     uint32_t dumpBitOffset;
@@ -382,6 +387,21 @@ typedef struct {
     uint32_t      pageVariantCount;
     tTabLabel     tabLabels[PANEL_MAX_TAB_LABELS];
     uint32_t      tabLabelCount;
+
+    // notes §65: "dumpFormat parts" - a program in one or more messages, an edit sending them all back
+    bool          partsDump;
+    struct {
+        int16_t  reply[16];
+        uint32_t replyLen;
+        uint32_t dataAt;
+        uint32_t length;
+        int16_t  send[16];
+        uint32_t sendLen;
+    }        dumpParts[PANEL_MAX_DUMP_PARTS];
+    uint32_t dumpPartCount;
+    int32_t  dumpProgramAt;                // the reply byte holding the program number; -1 = none
+    int32_t  dumpChecksumFrom;             // notes §65: a sum7 of the sent bytes from here to the data's end; -1 = none
+    int32_t  stateRequestDeviceAt;         // "dev" in stateRequestSysEx; -1 = none
 } tPanelConfig;
 
 // True if `page` is `prefix` or a page below it in the path.

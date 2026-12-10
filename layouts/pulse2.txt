@@ -1,0 +1,264 @@
+# Waldorf Pulse 2 - generated from Pulse2Alike's parameter tables (pages, ranges, position names, and the
+# parameter each byte of a sound dump holds). Regenerate rather than edit by hand.
+#
+# Its own USB MIDI port, "Pulse2". A sound dump is F0 3E 16 <device> 10 <bank> <program> <128 sound bytes>
+# <checksum> F7; bank 7F program 00 is the edit buffer, anything else a memory slot. Sync asks for the edit
+# buffer (F0 3E 16 7F 00 7F 00 F7); an edit is written into the sound and the whole of it goes back to the
+# edit buffer, addressed 7F 00 - never to a slot - with its checksum (the sum of bytes 1-134, low seven bits).
+
+device          Waldorf Pulse 2
+description     Generated from Pulse2Alike; the edit buffer read and written whole
+manufacturerId  0x3E
+familyId        0x16
+memberId        0x00
+identityQuery   no
+midiChannel     12
+channelDetect   no
+midiPort        Pulse2
+supportsKorgProgramDump no
+dumpFormat      parts
+dumpPart reply F0 3E 16 * 10 7F 00 dataAt 7 length 128 send F0 3E 16 * 10 7F 00
+dumpChecksum    1
+stateRequestSysEx 0xF0 0x3E 0x16 0x7F 0x00 0x7F 0x00 0xF7
+panelNameOffset 113
+panelNameLen    14
+
+page       Prog | Osc
+section    osc_osc1
+title      OSC 1
+dialSize   40
+spacing    50
+color osc1 0.30 0.55 0.85
+dial Osc1Shape label="Shape" color=osc1 max=10 names="PWM,SAW,TRI,APW,UNISON-M,UNISON-P,UNIAPW-M,UNIAPW-P,PARA-8,PARA-4" dumpPart=0 dumpOffset=0
+dial Osc1Width label="Width" color=osc1 max=128 display=raw dumpPart=0 dumpOffset=1
+dial Osc1Semitone label="Semi" color=osc1 max=97 display=signed displayOffset=48 offset=16 dumpPart=0 dumpOffset=2
+dial Osc1Detune label="Detune" color=osc1 max=128 display=signed displayOffset=64 dumpPart=0 dumpOffset=3
+dial Osc1Keytrack label="Keytrk" color=osc1 max=2 names="OFF,ON" dumpPart=0 dumpOffset=4
+dial Osc1Level label="Level" color=osc1 max=128 display=raw dumpPart=0 dumpOffset=5
+
+page       Prog | Osc
+section    osc_osc2
+title      OSC 2
+dialSize   40
+spacing    50
+color osc2 0.30 0.55 0.85
+dial Osc2Shape label="Shape" color=osc2 max=5 names="PWM,SAW,TRI,X3-PWM,X1-PWM" dumpPart=0 dumpOffset=6
+dial Osc2Width label="Width" color=osc2 max=128 display=raw dumpPart=0 dumpOffset=7
+dial Osc2Semitone label="Semi" color=osc2 max=97 display=signed displayOffset=48 offset=16 dumpPart=0 dumpOffset=8
+dial Osc2Detune label="Detune" color=osc2 max=128 display=signed displayOffset=64 dumpPart=0 dumpOffset=9
+dial Osc2Keytrack label="Keytrk" color=osc2 max=2 names="OFF,ON" dumpPart=0 dumpOffset=10
+dial Osc2Level label="Level" color=osc2 max=128 display=raw dumpPart=0 dumpOffset=11
+
+page       Prog | Osc
+section    osc_osc3
+title      OSC 3
+dialSize   40
+spacing    50
+color osc3 0.30 0.55 0.85
+dial Osc3Shape label="Shape" color=osc3 max=5 names="SQR,SAW,TRI,EXT,FB" dumpPart=0 dumpOffset=12
+dial Osc3Routing label="Route" color=osc3 max=4 names="MIX,LEVEL2,VCF,DRIVE" dumpPart=0 dumpOffset=13
+dial Osc3Semitone label="Semi" color=osc3 max=97 display=signed displayOffset=48 offset=16 dumpPart=0 dumpOffset=14
+dial Osc3Detune label="Detune" color=osc3 max=128 display=signed displayOffset=64 dumpPart=0 dumpOffset=15
+dial Osc3Sync label="Sync" color=osc3 max=2 names="OFF,ON" dumpPart=0 dumpOffset=16
+dial Osc3Level label="Level" color=osc3 max=128 display=raw dumpPart=0 dumpOffset=17
+
+page       Prog | Osc
+section    osc_mixer
+title      MIXER
+dialSize   40
+spacing    50
+color mixer 0.55 0.55 0.75
+dial NoiseLevel label="Noise" color=mixer max=128 display=raw dumpPart=0 dumpOffset=51
+dial UnisonDetune label="Unison" color=mixer max=128 display=raw dumpPart=0 dumpOffset=78
+
+page       Prog | Osc
+section    osc_glide
+title      GLIDE
+dialSize   40
+spacing    50
+color glide 0.55 0.55 0.75
+dial GlideMode label="Mode" color=glide max=5 names="OFF,NORM,FNGR,FNON,FOFF" dumpPart=0 dumpOffset=23
+dial GlideRate label="Rate" color=glide max=128 display=raw dumpPart=0 dumpOffset=22
+
+page       Prog | Filter
+section    filter_filter
+title      FILTER
+dialSize   40
+spacing    50
+color filter 0.90 0.55 0.20
+dial FilterType label="Type" color=filter max=4 names="LP24,LP12,BP12,HP12" dumpPart=0 dumpOffset=45
+dial Cutoff label="Cutoff" color=filter max=128 display=raw dumpPart=0 dumpOffset=42
+dial Resonance label="Reso" color=filter max=128 display=raw dumpPart=0 dumpOffset=43
+
+page       Prog | Filter
+section    filter_modulation
+title      MODULATION
+dialSize   40
+spacing    50
+color modulati 0.90 0.55 0.20
+dial FilterEnvAmount label="Env" color=modulati max=128 display=signed displayOffset=64 dumpPart=0 dumpOffset=44
+dial FilterKeytrack label="Keytrk" color=modulati max=128 display=signed displayOffset=64 dumpPart=0 dumpOffset=46
+dial FilterVelocity label="Velo" color=modulati max=128 display=signed displayOffset=64 dumpPart=0 dumpOffset=47
+
+page       Prog | Amp
+section    amp_amp
+title      AMP
+dialSize   40
+spacing    50
+color amp 0.85 0.75 0.25
+dial Drive label="Drive" color=amp max=128 display=raw dumpPart=0 dumpOffset=48
+dial DriveCurve label="Curve" color=amp max=4 names="NONE,TUBE,FUZZ,FX" dumpPart=0 dumpOffset=49
+dial Volume label="Volume" color=amp max=128 display=raw dumpPart=0 dumpOffset=52
+dial Pan label="Pan" color=amp max=128 display=signed displayOffset=64 dumpPart=0 dumpOffset=50
+dial AmpVelocity label="Velo" color=amp max=128 display=signed displayOffset=64 dumpPart=0 dumpOffset=53
+
+page       Prog | Env
+section    env_filterenv
+title      FILTER ENV
+dialSize   40
+spacing    50
+color filteren 0.90 0.55 0.20
+dial EnvFAttack label="Attack" color=filteren max=128 display=raw dumpPart=0 dumpOffset=24
+dial EnvFDecay label="Decay" color=filteren max=128 display=raw dumpPart=0 dumpOffset=25
+dial EnvFSustain label="Sustain" color=filteren max=128 display=raw dumpPart=0 dumpOffset=26
+dial EnvFRelease label="Release" color=filteren max=128 display=raw dumpPart=0 dumpOffset=27
+dial EnvFLoop label="Loop" color=filteren max=3 names="OFF,A-D,D-D" dumpPart=0 dumpOffset=28
+dial EnvFTrigger label="Trigger" color=filteren max=5 names="SNG1,SNG2,RET1,RET2,RET3" dumpPart=0 dumpOffset=29
+
+page       Prog | Env
+section    env_ampenv
+title      AMP ENV
+dialSize   40
+spacing    50
+color ampenv 0.85 0.75 0.25
+dial EnvAAttack label="Attack" color=ampenv max=128 display=raw dumpPart=0 dumpOffset=30
+dial EnvADecay label="Decay" color=ampenv max=128 display=raw dumpPart=0 dumpOffset=31
+dial EnvASustain label="Sustain" color=ampenv max=128 display=raw dumpPart=0 dumpOffset=32
+dial EnvARelease label="Release" color=ampenv max=128 display=raw dumpPart=0 dumpOffset=33
+dial EnvALoop label="Loop" color=ampenv max=3 names="OFF,A-D,D-D" dumpPart=0 dumpOffset=34
+dial EnvATrigger label="Trigger" color=ampenv max=5 names="SNG1,SNG2,RET1,RET2,RET3" dumpPart=0 dumpOffset=35
+
+page       Prog | Lfo
+section    lfo_lfo1
+title      LFO 1
+dialSize   40
+spacing    50
+color lfo1 0.40 0.75 0.45
+dial Lfo1Shape label="Shape" color=lfo1 max=10 names="SINE,TRI,SAW,SQR,S&H,sSIN,sTRI,sSAW,sSQR,sS&H" dumpPart=0 dumpOffset=19
+dial Lfo1Speed label="Speed" color=lfo1 max=128 display=raw dumpPart=0 dumpOffset=18
+dial Lfo1Phase label="Phase" color=lfo1 max=6 names="FREE,RAND,0,90,180,270" dumpPart=0 dumpOffset=81
+
+page       Prog | Lfo
+section    lfo_lfo2
+title      LFO 2
+dialSize   40
+spacing    50
+color lfo2 0.40 0.75 0.45
+dial Lfo2Speed label="Speed" color=lfo2 max=128 display=raw dumpPart=0 dumpOffset=20
+dial Lfo2Delay label="Delay" color=lfo2 max=128 display=raw dumpPart=0 dumpOffset=21
+dial Lfo2Phase label="Phase" color=lfo2 max=6 names="FREE,RAND,0,90,180,270" dumpPart=0 dumpOffset=82
+
+page       Prog | Mod
+section    mod_mod1
+title      MOD 1
+dialSize   40
+spacing    50
+color mod1 0.70 0.45 0.75
+dial Mod1Source label="Source" color=mod1 max=25 names="OFF,LFO1,LFO1*MODW,LFO1*PRS,LFO2,LFO2*ENVA,ENVF,ENVA,VELOCITY,KEYTRACK,PITCH FLW,PITCHBEND,MODWHEEL,PRESSURE,BREATH CT,CONTROL-X,V.RELEASE,M-ACCU,M-PRODUCT,M-DELAY,M-SMOOTH,M-MIN,M-MAX,K-HIGHEST,K-LOWEST" dumpPart=0 dumpOffset=54
+dial Mod1Amount label="Amount" color=mod1 max=128 display=signed displayOffset=64 dumpPart=0 dumpOffset=55
+dial Mod1Target label="Target" color=mod1 max=32 names="PITCH,OSC1 PITCH,OSC2 PITCH,OSC3 PITCH,PULSEWIDTH1,PULSEWIDTH2,OSC1 LEVEL,OSC2 LEVEL,OSC3 LEVEL,NOISE LEVEL,CUTOFF,RESONANCE,VOLUME,PANNING,LFO1 SPEED,MOD1 AMOUNT,DRIVE,GLIDE RATE,ENVF RATES,ENVA RATES,UNISON DET,PARA FADE1,PARA FADE2,ARP SWING,CV OUT,M-ACCU,M-PRODUCT,M-DELAY,M-SMOOTH,M-MIN,M-MAX,VCF ENV AMT" dumpPart=0 dumpOffset=56
+
+page       Prog | Mod
+section    mod_mod2
+title      MOD 2
+dialSize   40
+spacing    50
+color mod2 0.70 0.45 0.75
+dial Mod2Source label="Source" color=mod2 max=25 names="OFF,LFO1,LFO1*MODW,LFO1*PRS,LFO2,LFO2*ENVA,ENVF,ENVA,VELOCITY,KEYTRACK,PITCH FLW,PITCHBEND,MODWHEEL,PRESSURE,BREATH CT,CONTROL-X,V.RELEASE,M-ACCU,M-PRODUCT,M-DELAY,M-SMOOTH,M-MIN,M-MAX,K-HIGHEST,K-LOWEST" dumpPart=0 dumpOffset=57
+dial Mod2Amount label="Amount" color=mod2 max=128 display=signed displayOffset=64 dumpPart=0 dumpOffset=58
+dial Mod2Target label="Target" color=mod2 max=32 names="PITCH,OSC1 PITCH,OSC2 PITCH,OSC3 PITCH,PULSEWIDTH1,PULSEWIDTH2,OSC1 LEVEL,OSC2 LEVEL,OSC3 LEVEL,NOISE LEVEL,CUTOFF,RESONANCE,VOLUME,PANNING,LFO1 SPEED,MOD1 AMOUNT,DRIVE,GLIDE RATE,ENVF RATES,ENVA RATES,UNISON DET,PARA FADE1,PARA FADE2,ARP SWING,CV OUT,M-ACCU,M-PRODUCT,M-DELAY,M-SMOOTH,M-MIN,M-MAX,VCF ENV AMT" dumpPart=0 dumpOffset=59
+
+page       Prog | Mod
+section    mod_mod3
+title      MOD 3
+dialSize   40
+spacing    50
+color mod3 0.70 0.45 0.75
+dial Mod3Source label="Source" color=mod3 max=25 names="OFF,LFO1,LFO1*MODW,LFO1*PRS,LFO2,LFO2*ENVA,ENVF,ENVA,VELOCITY,KEYTRACK,PITCH FLW,PITCHBEND,MODWHEEL,PRESSURE,BREATH CT,CONTROL-X,V.RELEASE,M-ACCU,M-PRODUCT,M-DELAY,M-SMOOTH,M-MIN,M-MAX,K-HIGHEST,K-LOWEST" dumpPart=0 dumpOffset=60
+dial Mod3Amount label="Amount" color=mod3 max=128 display=signed displayOffset=64 dumpPart=0 dumpOffset=61
+dial Mod3Target label="Target" color=mod3 max=32 names="PITCH,OSC1 PITCH,OSC2 PITCH,OSC3 PITCH,PULSEWIDTH1,PULSEWIDTH2,OSC1 LEVEL,OSC2 LEVEL,OSC3 LEVEL,NOISE LEVEL,CUTOFF,RESONANCE,VOLUME,PANNING,LFO1 SPEED,MOD1 AMOUNT,DRIVE,GLIDE RATE,ENVF RATES,ENVA RATES,UNISON DET,PARA FADE1,PARA FADE2,ARP SWING,CV OUT,M-ACCU,M-PRODUCT,M-DELAY,M-SMOOTH,M-MIN,M-MAX,VCF ENV AMT" dumpPart=0 dumpOffset=62
+
+page       Prog | Mod
+section    mod_mod4
+title      MOD 4
+dialSize   40
+spacing    50
+color mod4 0.70 0.45 0.75
+dial Mod4Source label="Source" color=mod4 max=25 names="OFF,LFO1,LFO1*MODW,LFO1*PRS,LFO2,LFO2*ENVA,ENVF,ENVA,VELOCITY,KEYTRACK,PITCH FLW,PITCHBEND,MODWHEEL,PRESSURE,BREATH CT,CONTROL-X,V.RELEASE,M-ACCU,M-PRODUCT,M-DELAY,M-SMOOTH,M-MIN,M-MAX,K-HIGHEST,K-LOWEST" dumpPart=0 dumpOffset=63
+dial Mod4Amount label="Amount" color=mod4 max=128 display=signed displayOffset=64 dumpPart=0 dumpOffset=64
+dial Mod4Target label="Target" color=mod4 max=32 names="PITCH,OSC1 PITCH,OSC2 PITCH,OSC3 PITCH,PULSEWIDTH1,PULSEWIDTH2,OSC1 LEVEL,OSC2 LEVEL,OSC3 LEVEL,NOISE LEVEL,CUTOFF,RESONANCE,VOLUME,PANNING,LFO1 SPEED,MOD1 AMOUNT,DRIVE,GLIDE RATE,ENVF RATES,ENVA RATES,UNISON DET,PARA FADE1,PARA FADE2,ARP SWING,CV OUT,M-ACCU,M-PRODUCT,M-DELAY,M-SMOOTH,M-MIN,M-MAX,VCF ENV AMT" dumpPart=0 dumpOffset=65
+
+page       Prog | Mod
+section    mod_mod5
+title      MOD 5
+dialSize   40
+spacing    50
+color mod5 0.70 0.45 0.75
+dial Mod5Source label="Source" color=mod5 max=25 names="OFF,LFO1,LFO1*MODW,LFO1*PRS,LFO2,LFO2*ENVA,ENVF,ENVA,VELOCITY,KEYTRACK,PITCH FLW,PITCHBEND,MODWHEEL,PRESSURE,BREATH CT,CONTROL-X,V.RELEASE,M-ACCU,M-PRODUCT,M-DELAY,M-SMOOTH,M-MIN,M-MAX,K-HIGHEST,K-LOWEST" dumpPart=0 dumpOffset=66
+dial Mod5Amount label="Amount" color=mod5 max=128 display=signed displayOffset=64 dumpPart=0 dumpOffset=67
+dial Mod5Target label="Target" color=mod5 max=32 names="PITCH,OSC1 PITCH,OSC2 PITCH,OSC3 PITCH,PULSEWIDTH1,PULSEWIDTH2,OSC1 LEVEL,OSC2 LEVEL,OSC3 LEVEL,NOISE LEVEL,CUTOFF,RESONANCE,VOLUME,PANNING,LFO1 SPEED,MOD1 AMOUNT,DRIVE,GLIDE RATE,ENVF RATES,ENVA RATES,UNISON DET,PARA FADE1,PARA FADE2,ARP SWING,CV OUT,M-ACCU,M-PRODUCT,M-DELAY,M-SMOOTH,M-MIN,M-MAX,VCF ENV AMT" dumpPart=0 dumpOffset=68
+
+page       Prog | Mod
+section    mod_mod6
+title      MOD 6
+dialSize   40
+spacing    50
+color mod6 0.70 0.45 0.75
+dial Mod6Source label="Source" color=mod6 max=25 names="OFF,LFO1,LFO1*MODW,LFO1*PRS,LFO2,LFO2*ENVA,ENVF,ENVA,VELOCITY,KEYTRACK,PITCH FLW,PITCHBEND,MODWHEEL,PRESSURE,BREATH CT,CONTROL-X,V.RELEASE,M-ACCU,M-PRODUCT,M-DELAY,M-SMOOTH,M-MIN,M-MAX,K-HIGHEST,K-LOWEST" dumpPart=0 dumpOffset=69
+dial Mod6Amount label="Amount" color=mod6 max=128 display=signed displayOffset=64 dumpPart=0 dumpOffset=70
+dial Mod6Target label="Target" color=mod6 max=32 names="PITCH,OSC1 PITCH,OSC2 PITCH,OSC3 PITCH,PULSEWIDTH1,PULSEWIDTH2,OSC1 LEVEL,OSC2 LEVEL,OSC3 LEVEL,NOISE LEVEL,CUTOFF,RESONANCE,VOLUME,PANNING,LFO1 SPEED,MOD1 AMOUNT,DRIVE,GLIDE RATE,ENVF RATES,ENVA RATES,UNISON DET,PARA FADE1,PARA FADE2,ARP SWING,CV OUT,M-ACCU,M-PRODUCT,M-DELAY,M-SMOOTH,M-MIN,M-MAX,VCF ENV AMT" dumpPart=0 dumpOffset=71
+
+page       Prog | Mod
+section    mod_mod7
+title      MOD 7
+dialSize   40
+spacing    50
+color mod7 0.70 0.45 0.75
+dial Mod7Source label="Source" color=mod7 max=25 names="OFF,LFO1,LFO1*MODW,LFO1*PRS,LFO2,LFO2*ENVA,ENVF,ENVA,VELOCITY,KEYTRACK,PITCH FLW,PITCHBEND,MODWHEEL,PRESSURE,BREATH CT,CONTROL-X,V.RELEASE,M-ACCU,M-PRODUCT,M-DELAY,M-SMOOTH,M-MIN,M-MAX,K-HIGHEST,K-LOWEST" dumpPart=0 dumpOffset=72
+dial Mod7Amount label="Amount" color=mod7 max=128 display=signed displayOffset=64 dumpPart=0 dumpOffset=73
+dial Mod7Target label="Target" color=mod7 max=32 names="PITCH,OSC1 PITCH,OSC2 PITCH,OSC3 PITCH,PULSEWIDTH1,PULSEWIDTH2,OSC1 LEVEL,OSC2 LEVEL,OSC3 LEVEL,NOISE LEVEL,CUTOFF,RESONANCE,VOLUME,PANNING,LFO1 SPEED,MOD1 AMOUNT,DRIVE,GLIDE RATE,ENVF RATES,ENVA RATES,UNISON DET,PARA FADE1,PARA FADE2,ARP SWING,CV OUT,M-ACCU,M-PRODUCT,M-DELAY,M-SMOOTH,M-MIN,M-MAX,VCF ENV AMT" dumpPart=0 dumpOffset=74
+
+page       Prog | Mod
+section    mod_mod8
+title      MOD 8
+dialSize   40
+spacing    50
+color mod8 0.70 0.45 0.75
+dial Mod8Source label="Source" color=mod8 max=25 names="OFF,LFO1,LFO1*MODW,LFO1*PRS,LFO2,LFO2*ENVA,ENVF,ENVA,VELOCITY,KEYTRACK,PITCH FLW,PITCHBEND,MODWHEEL,PRESSURE,BREATH CT,CONTROL-X,V.RELEASE,M-ACCU,M-PRODUCT,M-DELAY,M-SMOOTH,M-MIN,M-MAX,K-HIGHEST,K-LOWEST" dumpPart=0 dumpOffset=75
+dial Mod8Amount label="Amount" color=mod8 max=128 display=signed displayOffset=64 dumpPart=0 dumpOffset=76
+dial Mod8Target label="Target" color=mod8 max=32 names="PITCH,OSC1 PITCH,OSC2 PITCH,OSC3 PITCH,PULSEWIDTH1,PULSEWIDTH2,OSC1 LEVEL,OSC2 LEVEL,OSC3 LEVEL,NOISE LEVEL,CUTOFF,RESONANCE,VOLUME,PANNING,LFO1 SPEED,MOD1 AMOUNT,DRIVE,GLIDE RATE,ENVF RATES,ENVA RATES,UNISON DET,PARA FADE1,PARA FADE2,ARP SWING,CV OUT,M-ACCU,M-PRODUCT,M-DELAY,M-SMOOTH,M-MIN,M-MAX,VCF ENV AMT" dumpPart=0 dumpOffset=77
+
+page       Prog | Arp
+section    arp_arpeggiator
+title      ARPEGGIATOR
+dialSize   40
+spacing    50
+color arpeggia 0.85 0.55 0.65
+dial ArpActive label="Arp" color=arpeggia max=3 names="OFF,ON,HOLD" dumpPart=0 dumpOffset=36
+dial ArpMode label="Mode" color=arpeggia max=7 names="UP,DOWN,ALT,RAND,#UP,#DWN,#ALT" dumpPart=0 dumpOffset=41
+dial ArpRange label="Range" color=arpeggia max=10 names="1,2,3,4,5,6,7,8,9,10" dumpPart=0 dumpOffset=37
+dial ArpClock label="Clock" color=arpeggia max=20 names="1/1,3/4,2/3,1/2,3/8,1/3,1/4,3/16,1/6,1/8,3/32,1/12,1/16,3/64,1/24,1/32,3/128,1/48,1/64,1/96" dumpPart=0 dumpOffset=39
+dial ArpPattern label="Pattern" color=arpeggia max=15 display=raw dumpPart=0 dumpOffset=40
+
+page       Prog | Arp
+section    arp_timing
+title      TIMING
+dialSize   40
+spacing    50
+color timing 0.85 0.55 0.65
+dial ArpStep label="Step" color=timing max=15 names="12.5%,18.8%,25%,37.5%,50%,75%,100%,150%,200%,300%,400%,600%,800%,1200%,1600%" dumpPart=0 dumpOffset=87
+dial ArpSwing label="Swing" color=timing max=101 names="0%,1%,2%,3%,4%,5%,6%,7%,8%,9%,10%,11%,12%,13%,14%,15%,16%,17%,18%,19%,20%,21%,22%,23%,24%,25%,26%,27%,28%,29%,30%,31%,32%,33%,34%,35%,36%,37%,38%,39%,40%,41%,42%,43%,44%,45%,46%,47%,48%,49%,50%,51%,52%,53%,54%,55%,56%,57%,58%,59%,60%,61%,62%,63%,64%,65%,66%,67%,68%,69%,70%,71%,72%,73%,74%,75%,76%,77%,78%,79%,80%,81%,82%,83%,84%,85%,86%,87%,88%,89%,90%,91%,92%,93%,94%,95%,96%,97%,98%,99%,100%" offset=14 dumpPart=0 dumpOffset=88
+dial ArpDelay label="Delay" color=timing max=101 names="-50%,-49%,-48%,-47%,-46%,-45%,-44%,-43%,-42%,-41%,-40%,-39%,-38%,-37%,-36%,-35%,-34%,-33%,-32%,-31%,-30%,-29%,-28%,-27%,-26%,-25%,-24%,-23%,-22%,-21%,-20%,-19%,-18%,-17%,-16%,-15%,-14%,-13%,-12%,-11%,-10%,-9%,-8%,-7%,-6%,-5%,-4%,-3%,-2%,-1%,+0%,+1%,+2%,+3%,+4%,+5%,+6%,+7%,+8%,+9%,+10%,+11%,+12%,+13%,+14%,+15%,+16%,+17%,+18%,+19%,+20%,+21%,+22%,+23%,+24%,+25%,+26%,+27%,+28%,+29%,+30%,+31%,+32%,+33%,+34%,+35%,+36%,+37%,+38%,+39%,+40%,+41%,+42%,+43%,+44%,+45%,+46%,+47%,+48%,+49%,+50%" offset=14 dumpPart=0 dumpOffset=89
+dial ArpLength label="Length" color=timing max=16 names="1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16" dumpPart=0 dumpOffset=106
+dial ArpAccent label="Accent" color=timing max=25 names="OFF,LFO1,LFO1*MODW,LFO1*PRS,LFO2,LFO2*ENVA,ENVF,ENVA,VELOCITY,KEYTRACK,PITCH FLW,PITCHBEND,MODWHEEL,PRESSURE,BREATH CT,CONTROL-X,V.RELEASE,M-ACCU,M-PRODUCT,M-DELAY,M-SMOOTH,M-MIN,M-MAX,K-HIGHEST,K-LOWEST" dumpPart=0 dumpOffset=107
+

@@ -9,7 +9,7 @@ CT (priority order)
 - App icon still reads "Synth Edit" (CT 2026-12-08): asking the original creator for a SynthPatchLibEdit version (Resources/Assets.xcassets AppIcon; the Windows exe has none yet)
 - The to test items below, need to go into a to-test.md, similar to G2-Edit.
 - Corruption on Voyager panel - corrupted name string. Possible when merging MIDI note data from Ableton whilst changing parameters.
-- Waldorf Pulse 2 support (CT 2026-10-17): a layouts/pulse2.txt - every sound parameter has a CC (range, value names, channel), the external input as osc 3 shape EXT; take the CC table from Waldorf's published Pulse 2 manual, not from anything else (repo is public); where the instrument behaves differently from the manual, confirm it on the hardware and document it as observed behaviour
+- Pulse 2: layouts/pulse2.txt is generated from Pulse2Alike (2026-12-10) and reads and writes the edit buffer whole. Still to do: controllers for live edits (every parameter has one - from Waldorf's published CC chart, repo is public), so a knob moves the sound at once rather than as a whole sound every 0.5 s
 - Pulse 2 sound dumps (CT 2026-10-17): request and save single sounds and DUMP ALL SOUNDS as .syx through the layout, the way the other synths back up; Pulse2Alike will import them for A/B against the instrument
 
 - Hardware-patch plug-in (CT 2026-12-10, idea): like Moog's Minitaur plug-in, a VST3/AU that keeps a hardware synth's patch in the DAW project and sends it to the instrument when the project loads, for every device with a layout - the patch saved with the song, not in the synth's memory
@@ -19,7 +19,7 @@ Converge on the AllAlike panels (CT 2026-11-23; after the current priority) - th
 
 - Supernova II in full: rebuild layouts/sn2.txt from Sn2Alike - the same tabs, sections, names, order and colours, and the program dump map from its patch code (sn2.txt today is two CCs and no SysEx); confirm on the hardware
 - Restyle the existing layouts (Voyager, Minitaur, Z1, Kronos) to the AllAlike rules: controls left to right in signal order, uppercase section titles, the shared section colours (PLAY rose, OUTPUT sage, CONTROL wheat, PLUG-IN steel blue), global settings as the last tab
-- New layouts generated from an Alike's tables where SynthPatchLibEdit has none: Pulse 2 (Pulse2Alike; replaces the hand-written CC plan above); Nord Lead 3 done 2026-12-10
+- New layouts generated from an Alike's tables where SynthPatchLibEdit has none: Nord Lead 3, Supernova II and Pulse 2 done 2026-12-10
 - Renderer to match (decide whether to share through SynthLib): two-option flip buttons, a list only for 3+, OFF/REST/BYPASS dimmed, values in units while dragging, text shrinking to fit, grey only for unavailable
 - Layout keywords the above needs and the parser lacks: a section colour by shared name, a unit or law per dial (ms, Hz, dB, semitones), a button kind for two-option controls
 - Apply the AllAlike work to SynthPatchLibEdit (CT 2026-12-08): each Alike's parameter tables, program dump map and hardware link become that instrument's layout and librarian here - Supernova II (Sn2Alike), Virus TI (TiAlike), Pulse 2 (Pulse2Alike), Nord Lead 3 (Nl3Alike), Prophecy (ProphAlike)
@@ -89,7 +89,12 @@ Kronos
 
 Supernova II
 
-- `layouts/sn2.txt` has two dials (Cutoff, Resonance). What is known now (owner 2026-11-22) would make it a whole editor: the program's two edit-buffer messages (command 00, 286 bytes, then 1E, 88 bytes; format byte 09) and every field's byte, mask and offset, as `AllAlike/Sn2Alike/Docs/program-format.md` lists them; the device byte is the instrument's Global MIDI channel less 1, and it refuses any other. Only the edit buffer is ever written, never command 02 (flash)
+- layouts/sn2.txt is generated from Sn2Alike (2026-12-10): reads A000 and sends edits to the edit buffer. Still to do:
+- Banks other than A, and the current program: follow program changes from the instrument (does it send them?) and request that program's bank; bank select for the app's Prev/Next
+- The three oscillator Shape switches (stored as type codes 0, 1, 4) and Unison (voices in bits of byte 238 with a flag): a layout way to map a choice to non-contiguous stored values
+- Name editing, Store to a memory location (command 02 writes flash - one write, confirmed), and bank backup through the librarian
+- Whether to try the identity reply again now the selector is right, instead of the fixed channel 7
+
 - First see whether the layout format can describe a device with no single-parameter message, where an edit sends the whole edit buffer (two messages) and fields share bytes
 - Then take the panel from Sn2Alike's pages, values in their units where Sn2Alike shows them
 - The same for the other devices the plug-ins have taught us about: Nord Lead 3, Virus TI, Pulse 2 - each a layout, the maps in each Alike's docs; buttons of two options flip rather than open a list

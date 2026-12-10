@@ -1235,6 +1235,167 @@ static void handle_bitstream_dump(const uint8_t * data, uint32_t length) {
     LOG_DEBUG("Bitstream dump: \"%s\", %u body bytes, %u dial(s) updated\n", name, (unsigned)bodyLen, (unsigned)updated);
 }
 
+// notes §109: "dumpFormat parts" - the program's messages kept as they came, dials read from them, an edit written
+// into them and the whole program sent back
+#define PART_MAX_BYTES      (512)
+#define PARTS_RESEND_MS     (500.0)     // a whole program at most this often
+#define PARTS_BETWEEN_MS    (200.0)     // between one message of it and the next
+
+static uint8_t  gPartData[PANEL_MAX_DUMP_PARTS][PART_MAX_BYTES];
+static uint8_t  gPartHead[PANEL_MAX_DUMP_PARTS][16];   // each reply's bytes before its data, for "*" in a send
+static bool     gPartHave[PANEL_MAX_DUMP_PARTS];
+static bool     gPartsDirty;
+static double   gPartsSentMs;
+static uint32_t gPartsNext;             // the next message of a program being sent; 0 = none waiting
+static double   gPartsNextAtMs;
+
+static uint8_t * part_byte(uint32_t part, int32_t offset) {
+    tPanelConfig * cfg = synth_panel_config();
+
+    if ((part >= cfg->dumpPartCount) || (offset < 0) || ((uint32_t)offset >= cfg->dumpParts[part].length) || (cfg->dumpParts[part].length > PART_MAX_BYTES)) {
+        return NULL;
+    }
+    return &gPartData[part][offset];
+}
+
+static int32_t matching_part(const uint8_t * data, uint32_t length) {
+    tPanelConfig * cfg = synth_panel_config();
+
+    for (uint32_t p = 0; p < cfg->dumpPartCount; p++) {
+        bool match = (length >= cfg->dumpParts[p].dataAt + cfg->dumpParts[p].length + 1) && (cfg->dumpParts[p].replyLen > 0);
+
+        for (uint32_t i = 0; match && (i < cfg->dumpParts[p].replyLen); i++) {
+            match = (cfg->dumpParts[p].reply[i] == PANEL_DUMP_ANY_BYTE) || (data[i] == (uint8_t)cfg->dumpParts[p].reply[i]);
+        }
+
+        if (match) {
+            return (int32_t)p;
+        }
+    }
+
+    return -1;
+}
+
+static void handle_parts_dump(const uint8_t * data, uint32_t length) {
+    tPanelConfig * cfg     = synth_panel_config();
+    int32_t        part    = matching_part(data, length);
+    int32_t        wanted  = (gDevice.currentProgram >= 0) ? (gDevice.currentProgram % 128) : 0;
+    uint32_t       updated = 0;
+
+    if (part < 0) {
+        LOG_DEBUG("Ignoring non-target SysEx (len=%u)\n", (unsigned)length);
+        return;
+    }
+
+    if ((cfg->dumpProgramAt >= 0) && ((uint32_t)cfg->dumpProgramAt < length) && (data[cfg->dumpProgramAt] != wanted)) {
+        return;   // another program of a bank being sent
+    }
+    memcpy(gPartData[part], &data[cfg->dumpParts[part].dataAt], cfg->dumpParts[part].length);
+    memcpy(gPartHead[part], data, (cfg->dumpParts[part].dataAt < sizeof(gPartHead[part])) ? cfg->dumpParts[part].dataAt : sizeof(gPartHead[part]));
+    gPartHave[part] = true;
+    gPartsDirty     = false;   // what the synth sent replaces an edit not yet sent
+
+    if (part == 0) {
+        char name[sizeof(gDevice.progName)] = "";
+
+        for (uint32_t i = 0; (cfg->panelNameOffset >= 0) && (i < cfg->panelNameLen) && (i < sizeof(name) - 1); i++) {
+            const uint8_t * c = part_byte(0, cfg->panelNameOffset + (int32_t)i);
+
+            name[i] = ((c != NULL) && (*c >= 32) && (*c < 127)) ? (char)*c : ' ';
+        }
+
+        for (size_t end = strlen(name); (end > 0) && (name[end - 1] == ' '); end--) {
+            name[end - 1] = '\0';
+        }
+
+        if (name[0] != '\0') {
+            memcpy(gDevice.progName, name, sizeof(gDevice.progName));
+        }
+    }
+
+    for (uint32_t s = 0; s < cfg->sectionCount; s++) {
+        tPanelSection * section = &cfg->sections[s];
+
+        for (uint32_t d = 0; d < section->dialCount; d++) {
+            tPanelDial *    dial = &section->dials[d];
+            const uint8_t * byte = (dial->dumpPart == (uint32_t)part) ? part_byte(dial->dumpPart, dial->dumpOffset) : NULL;
+
+            if (byte != NULL) {
+                apply_dial_wire_value(dial, (*byte >> dial->dumpShift) & dial->dumpMask, dial->dumpNativeMax);
+                updated++;
+            }
+        }
+    }
+
+    LOG_DEBUG("Program part %d of program %d: \"%s\", %u dial(s) updated\n", (int)part, (int)wanted, gDevice.progName, (unsigned)updated);
+}
+
+// An edited dial's value, written into the part it lives in; true if it has a place there
+static bool write_dial_to_parts(const tPanelDial * dial, uint32_t raw) {
+    uint8_t * byte = part_byte(dial->dumpPart, dial->dumpOffset);
+
+    if ((byte == NULL) || !gPartHave[dial->dumpPart]) {
+        return false;
+    }
+    *byte = (uint8_t)((*byte & ~(dial->dumpMask << dial->dumpShift)) | ((raw & dial->dumpMask) << dial->dumpShift));
+    return true;
+}
+
+static void send_part(uint32_t part) {
+    tPanelConfig * cfg = synth_panel_config();
+    uint8_t        msg[16 + PART_MAX_BYTES + 2];   // prefix, data, checksum, F7
+    uint32_t       n   = 0;
+
+    for (uint32_t i = 0; i < cfg->dumpParts[part].sendLen; i++) {
+        int16_t b = cfg->dumpParts[part].send[i];
+
+        msg[n++] = (b == PANEL_DUMP_DEVICE_BYTE) ? gDevice.id : (b == PANEL_DUMP_COPY_BYTE) ? gPartHead[part][(i < 16) ? i : 15] : (uint8_t)b;
+    }
+
+    memcpy(&msg[n], gPartData[part], cfg->dumpParts[part].length);
+    n       += cfg->dumpParts[part].length;
+
+    if ((cfg->dumpChecksumFrom >= 0) && ((uint32_t)cfg->dumpChecksumFrom < n)) {
+        uint32_t sum = 0;
+
+        for (uint32_t i = (uint32_t)cfg->dumpChecksumFrom; i < n; i++) {
+            sum += msg[i];
+        }
+
+        msg[n++] = (uint8_t)(sum & 0x7F);
+    }
+    msg[n++] = MIDI_SYSEX_END;
+    midi_send(msg, n);
+    LOG_DEBUG("Sent program part %u (%u bytes)\n", (unsigned)part, (unsigned)n);
+}
+
+void synth_flush_pending_part_sends(void) {
+    tPanelConfig * cfg = synth_panel_config();
+    double         now = monotonic_ms();
+
+    if (!cfg->partsDump || (cfg->dumpPartCount == 0)) {
+        return;
+    }
+
+    if (gPartsNext > 0) {
+        if (now >= gPartsNextAtMs) {
+            send_part(gPartsNext);
+            gPartsNext     = ((gPartsNext + 1) < cfg->dumpPartCount) ? (gPartsNext + 1) : 0;
+            gPartsNextAtMs = now + PARTS_BETWEEN_MS;
+        }
+        return;
+    }
+
+    if (!gPartsDirty || ((now - gPartsSentMs) < PARTS_RESEND_MS)) {
+        return;
+    }
+    gPartsDirty    = false;
+    gPartsSentMs   = now;
+    send_part(0);
+    gPartsNext     = (cfg->dumpPartCount > 1) ? 1 : 0;
+    gPartsNextAtMs = now + PARTS_BETWEEN_MS;
+}
+
 static void handle_moog_panel_dump(const uint8_t * data, uint32_t length) {
     const uint32_t  skip       = 1; // F0 only
 
@@ -1522,6 +1683,19 @@ static void synth_request_kronos_mode(void) {
 
 void synth_request_state_dump(void) {
     tPanelConfig * cfg = synth_panel_config();
+
+    if (cfg->partsDump && (cfg->stateRequestSysExLen > 0)) {
+        uint8_t msg[sizeof(cfg->stateRequestSysEx)];
+
+        memcpy(msg, cfg->stateRequestSysEx, cfg->stateRequestSysExLen);
+
+        if (cfg->stateRequestDeviceAt >= 0) {
+            msg[cfg->stateRequestDeviceAt] = gDevice.id;
+        }
+        midi_send(msg, cfg->stateRequestSysExLen);
+        LOG_DEBUG("Sent the device state request (%u bytes, device byte %u)\n", (unsigned)cfg->stateRequestSysExLen, (unsigned)gDevice.id);
+        return;
+    }
 
     if (cfg->bitstreamDump) {
         if (cfg->stateRequestSysExLen > 0) {
@@ -2186,6 +2360,12 @@ static void handle_kronos_message(const uint8_t * data, uint32_t length, uint8_t
 void synth_handle_message(const uint8_t * data, uint32_t length) {
     atomic_store(&gLastSysexInMs, monotonic_ms()); // notes §106
 
+    if (synth_panel_config()->partsDump) {
+        handle_parts_dump(data, length);
+        synthlib_request_redraw();
+        return;
+    }
+
     if (synth_panel_config()->bitstreamDump) {
         handle_bitstream_dump(data, length);
         synthlib_request_redraw();
@@ -2353,6 +2533,11 @@ void synth_set_panel_dial_value(tPanelDial * dial, uint32_t displayValue) {
     // notes §80
     if ((dial->nativeMax != 0) && (dial->max > 1)) {
         dial->nativeValue = (uint8_t)(displayValue * dial->nativeMax / (dial->max - 1));
+    }
+
+    if (synth_panel_config()->partsDump && write_dial_to_parts(dial, storageValue) && (dial->ccNumber == 0)) {
+        gPartsDirty = true;   // notes §109: the whole program goes back, from the render loop
+        return;
     }
 
     if (dial->ccNumber != 0) {

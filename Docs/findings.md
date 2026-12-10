@@ -4,6 +4,33 @@ Completed work, measurements, and the traps that cost real time.
 One entry per finding, newest first.
 
 
+2026-12-10  PULSE 2: A LAYOUT GENERATED FROM PULSE2ALIKE (ITS OWN USB PORT "Pulse2")
+------------------------------------------------------------------------------------------------------
+layouts/pulse2.txt: Pulse2Alike's pages bar GLOBAL, 85 dials, each placed at its sound byte with the raw value of
+its lowest step as `offset`. Through `dumpFormat parts` with one message: Sync asks for the edit buffer
+(F0 3E 16 7F 00 7F 00 F7), and an edit sends the whole sound back addressed 7F 00 - never a slot - with two
+additions to the format (panelConfig.h notes §65): `*` in a send copies the reply's byte (the device byte), and
+`dumpChecksum 1` appends the sum of bytes 1-134, low seven bits.
+- Reading: "SWEET SYNC", all 85 values equal to Pulse2Alike's p2dump copy of the same edit buffer.
+- Editing: every dial set one step off, sent as one sound, read back exact; restored, and the whole edit buffer
+  (the 43 bytes with no dial too) came back byte for byte as before.
+
+2026-12-10  SUPERNOVA II: A LAYOUT GENERATED FROM SN2ALIKE (TM-1 SELECTOR 4, CH 7)
+------------------------------------------------------------------------------------------------------
+layouts/sn2.txt (was two dials): Sn2Alike's pages bar GLOBAL, 162 dials, each placed in the program by the byte,
+mask and offset Sn2Alike reads it from. The app gained `dumpFormat parts` (panelConfig.h notes §65, synthComms.c
+notes §109): a program in two messages (02 main, 1F extension), and an edit sends both back to the edit buffer
+(00 then 1E, format 09), never to memory.
+- Sync asks for bank A (F0 00 20 29 01 24 06 12 05 F7) and keeps program 0: "Sintillator M-Wh" in ~15 s. All 162
+  values agree with an independent decode of the same program in the owner's backup.
+- The request names bank A as 05; the program dumps that answer carry bank byte 00.
+- An edit reaches the sound: Filter Type to HPF from the app took 50-400 Hz down 44 dB (recorded on QU-24 inputs
+  11/12, /Volumes/ext-ssd/Captures/SynthPatchLibEdit/sn2_*.wav), and back restored it.
+- The first edit replaced what the edit buffer held (the first take was 7 dB louder than every take after the
+  send): the app's whole program goes in. Stored programs are untouched.
+- Identity: no reply on the wrong selector position, so the layout uses channel 7 with `channelDetect no`; the
+  device byte is the instrument's Global MIDI channel less 1 (06).
+
 2026-12-10  NORD LEAD 3: A LAYOUT GENERATED FROM NL3ALIKE, CHECKED ON THE INSTRUMENT (TM-1, CH 2)
 ------------------------------------------------------------------------------------------------------
 layouts/nl3.txt: Nl3Alike's pages and sections (bar its GLOBAL plug-in page), 112 dials, 61 with a controller,

@@ -1448,3 +1448,12 @@ on the step - first = ceil(step * 128 / max), last = ceil((step + 1) * 128 / max
 step floor(v * max / 128). Checked for every max from 1 to 128 and every step; rounding the real middle instead
 fails at max 128.
 
+## 109. Programs in parts, and sending them back
+
+`handle_parts_dump()` keeps each message of the current program (the one `dumpProgramAt` names; program 0 while
+none is known) as it came and sets the dials from it. An edit is written into the kept bytes, the rest of each
+byte left alone (`write_dial_to_parts()`), and `synth_flush_pending_part_sends()` sends every message from the
+render loop: the first at most every 500 ms, the next 200 ms after it - Sn2Alike's Link timing for the Supernova.
+A dial that also has a controller sends it at once and is still written into the copy, so the next whole send
+keeps it. Nothing is sent until a program has been read: the copy is what an edit is made to. The first edit puts
+the whole of the app's program in the device's edit buffer, replacing anything unsaved there.
