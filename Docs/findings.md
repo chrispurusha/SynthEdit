@@ -307,3 +307,18 @@ from synth gets the same treatment when disconnected.
   15/47 and 16/48, VCO 2 frequency 17/49 and beat 18, VCO waves 70 and 71 (0-63 saw, 64-127 square), LFO clock
   divider 86. The rest is to be mapped from the official manual's CC table (Appendix) or by turning each knob on
   the instrument with the app's log open - online copies of the table are column-scrambled.
+- The CC map can be changed on the instrument (Moog forum thread "Can you edit Minitaur's CC implementation?",
+  forum.moogmusic.com/t/20788): Moog's Minitaur_Sysex_Commands.zip (2018) has "Set MIDI CC Map", F0 04 08 18 ... F7;
+  a user found the data to be 01 00 <cc> <internal parameter> (00 = unmapped; CC 78, 79, 7B reserved for CV), many
+  to one either way, and listed about 50 internal parameter numbers (11 Cutoff, 12 Resonance, 41 Mod Wheel). Moog's
+  own documentation of it is "forthcoming". The owner's unit uses the factory map (CT, 2026-12-10), so its
+  answer IS the factory map, and the layout follows the factory chart. Manuals and that zip:
+  moogmusic.com/downloads/?product=Minitaur (the list loads by script - open it in a browser).
+- Layout rebuilt the same day from Moog's own chart (the manual's CC table, read from a PDF copy with its columns
+  intact, and the v2.1 addendum): 37 dials on OSC / FILTER / ENV / MOD / GLOBAL. All read from one state request;
+  all set from the app and read back from a fresh answer, then restored. Clock Div (21 divisions) and Bend Up/Down
+  (8 ranges) are equal-share switches. VCO 2 Level is 7-bit (no LSB sent). Legato Glide (CC 83) always answers 2
+  and is unconfirmed. CCs 26, 31, 64, 80, 85, 103-106, 112 are answered but not in the chart. Two bugs found on
+  the way: `supportsKorgProgramDump` had defaulted on, so Sync ran a Korg name sweep at the Minitaur; and once off,
+  "no Moog dump, no Korg dump" was taken for the Kronos protocol, so Sync sent Kronos requests - the Kronos test now
+  also needs no stateRequestSysEx (synthComms.c notes §56).

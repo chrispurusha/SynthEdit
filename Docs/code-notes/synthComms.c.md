@@ -865,7 +865,10 @@ synth_request_kronos_current_object_dump()'s own comment for why
 this needs its own dedicated, channel-aware sender instead of
 either. Checked before stateRequestSysExLen below so this
 intercepts regardless of whether a device happens to declare one
-(kronos.txt deliberately doesn't).
+(kronos.txt deliberately doesn't). Since 2026-12-10 that is the test itself: a layout with neither
+a Moog dump nor Korg program dumps is the Kronos protocol only if it declares no stateRequestSysEx. The Minitaur,
+once it said `supportsKorgProgramDump no` (it answers no Korg request, and the default had Sync running a Korg
+name sweep at it), had Sync sending Kronos requests instead of its own.
 
 ## 57. in `synth_request_state_dump()`
 

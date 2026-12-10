@@ -1748,7 +1748,9 @@ int32_t synth_take_reported_mode(void) {
 }
 
 static bool synth_speaks_kronos_protocol(void) {
-    return !synth_panel_config()->moogStyleDump && !synth_panel_config()->supportsKorgProgramDump;
+    tPanelConfig * cfg = synth_panel_config();
+
+    return !cfg->moogStyleDump && !cfg->supportsKorgProgramDump && (cfg->stateRequestSysExLen == 0);   // notes §56
 }
 
 void synth_send_device_mode(uint32_t mode) {
@@ -1809,7 +1811,7 @@ void synth_request_state_dump(void) {
         return;
     }
 
-    if (!cfg->moogStyleDump && !cfg->supportsKorgProgramDump) {
+    if (synth_speaks_kronos_protocol()) {
         // notes §56
         synth_request_kronos_mode();
         synth_request_kronos_current_object_dump(0x00); // Program

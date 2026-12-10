@@ -6,7 +6,9 @@ Built-but-unchecked work goes in to-test.md.
 
 CT (priority order)
 
-- Next week (CT 2026-12-10): rebuild the Minitaur layout from its own CC chart - it carries the Voyager's map (three oscillators, noise); what is known and what is not is in findings.md 2026-12-10. Get the official manual's CC table, or have CT turn each knob with the log open, then check each dial reads back
+- Minitaur (layout rebuilt and checked 2026-12-10, findings): Legato Glide CC 83 always answers 2 - check by ear with Glide on; name CCs 26, 31, 64, 80, 85, 103-106, 112 (EG hold times? from the Minitaur Editor or by turning the GLIDE-shift functions with the log open); presets (128, program change, v2.1) and the panel restyle
+- Minitaur: look at Moog's own Minitaur editor for ideas (CT 2026-12-10) - which parameters it shows and how it groups them, as ideas only; nothing from it goes into the public repo
+- Minitaur CC map editing (idea): Moog's "Set MIDI CC Map" SysEx (F0 04 08 18, findings 2026-12-10) - read only from Moog's own zip, never sent until the format is confirmed; could let the app restore a factory map
 - Next week (CT 2026-12-10): optimisations and architecture improvements across the projects, and code shared into SynthLib (the parts reader, layout parsing, MIDI port choice) - see SynthLib/TODO.md
 - App icon still reads "Synth Edit" (CT 2026-12-08): asking the original creator for a SynthPatchLibEdit version (Resources/Assets.xcassets AppIcon; the Windows exe has none yet)
 - The to test items below, need to go into a to-test.md, similar to G2-Edit.
