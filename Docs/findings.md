@@ -4,6 +4,34 @@ Completed work, measurements, and the traps that cost real time.
 One entry per finding, newest first.
 
 
+2026-12-10  Z1: HARDWARE CHECKS ON THE TM-1 (SELECTOR 1, CH 4)
+------------------------------------------------------------------------------------------------------
+Driven through the backdoor, which gained NAV <delta> (the Prev/Next buttons) and a name/program/certainty
+line in DUMP for it. Confirmed on the Z1:
+- Connect on A000 with the name cache: "A000 (by name)"; on A127 "Ana+VPM": "A127 (by name)".
+- Next A000 -> A001 "Desert Winds" (a name also in bank B): "(unconfirmed)" for a moment, then confirmed.
+- A127 -> Next -> B000 "Syndicate Lead" confirmed, Prev back to A127 confirmed.
+- OSC 1 tab and Model page follow the type: A127 reads VPM after Sync; setting Std switches the tab label
+  and the Model page's controls at once, and back. Insert 1 the same (Ensemble -> Over Drive -> back).
+- Global write: Master Tune 100 -> 101 held through a Sync (which re-reads the Global block), put back to 100.
+- Store Patch to Current Slot: refused on A127 found "by name" (asks to confirm with Prev/Next); after
+  reselecting A127 the dialog named A127 ("Ana+VPM") and stored. A same-data write: the program reloaded
+  afterwards matches the values before it on five pages, so it proves nothing was damaged, not that bytes moved.
+- The store now waits for the Z1's reply (synthBackup.c notes §139). Stored A127 again: "Stored - the synth
+  confirms A127 now holds the edit buffer." under Store Patch to Current Slot - the Z1's Write Completed (0x21).
+- Program changes from the Z1's panel (+/- and the bank button): "(unconfirmed)" then confirmed, across
+  banks, at three quick steps a second - once nothing echoed the Z1's MIDI back to it.
+- Connect with the edit buffer renamed (A014 "Unison Lead" -> "Xnison Lead", not written): "A000 (assumed)";
+  Store to Current Slot refused ("only assumed, because the synth powers up on it"); Next went straight to
+  A001 "Desert Winds", confirmed, discarding the rename.
+TRAP: with Ableton Live open on the TM-1, the Z1's own program dumps were fed back into it (it answered
+"Data load completed", func 0x23, which it sends only on RECEIVING a dump). Each echoed dump overwrote the
+Z1's edit buffer with the PREVIOUS program, so the label jumped back to it ("by name") after fast steps and
+after the bank button, and the Z1 really was playing the old program's data. Not an app bug. A 0x23 in the
+log while the app sent no dump means a MIDI loop. midiComms.c now logs the source port of every SysEx.
+A Current Program dump is 659 MIDI bytes, 574 decoded; a numbered Program Data Dump 668.
+
+
 2026-10-20  Z1: MULTI SET AND ARPEGGIO PAGES, ONE CACHE PER DUMP BLOCK
 ------------------------------------------------------------------------------------------------------
 layouts/z1.txt has two new top tabs. Multi: Common (pitch bend, scale, controllers, linked arpeggio),

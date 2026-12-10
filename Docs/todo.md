@@ -41,13 +41,9 @@ Bugs
 - CHECK ON HARDWARE (built 2026-09-12): Voyager with a complete name cache, connect without a Program Change - a uniquely named patch shows 'Preset N (by name)' in grey and Prev/Next work; a duplicated name (e.g. two INITs) stays unknown
 - CHECK ON HARDWARE (built 2026-09-12): change preset on the Voyager, or with Prev/Next - the label turns white 'Preset N' once the dump's name agrees with the cache; Store Patch to Current Slot... is refused in every other state, with the reason
 - CHECK ON HARDWARE (built 2026-09-12, ONE flash write): Store Patch to Current Slot... on a confirmed preset, after an edit and after a rename in SynthPatchLibEdit - confirm dialog names the slot, the write lands, the cache takes the new name
-- CHECK ON HARDWARE (Z1, built 2026-10-07): change program on the Z1's panel - the label shows e.g. "B042 (unconfirmed)", then "B042" once the dump's name agrees with the name cache; Prev/Next step across A127 -> B000
 - CHECK ON HARDWARE (Z1, built 2026-10-07): connect to a Z1 just powered up (on A000) with no name cache - the label shows "A000 (by name)" after one Program Dump; with Program Change Transmit off it says so instead
-- CHECK ON HARDWARE (Z1, built 2026-10-07): set a non-default Program Bank Select Map on the Z1 (e.g. B = 0/5), reconnect - Prev/Next and Load from Bank still land on the right bank
-- CHECK ON HARDWARE (Z1, built 2026-10-07, ONE flash write): Store Patch to Current Slot... on a confirmed program (e.g. after Prev/Next) - the dialog names the slot and its cached name, the write lands there
-- CHECK ON HARDWARE (Z1, built 2026-10-07): the Model and Insert pages follow the type selector (showIf) after a Sync, and offline from the selector's own value
-- CHECK ON HARDWARE (Z1, built 2026-11-07): connect with the name not matching A000 - the label shows "A000 (assumed)" and Prev/Next work at once; Store to Current Slot refuses it
-- CHECK ON HARDWARE (Z1, built 2026-11-07): Next from A000 to A001 ("Desert Winds", a name also in bank B) shows "A001" in white, not "(unconfirmed)"; a step between two programs of the same name still says unconfirmed
+- CHECK ON HARDWARE (Z1, built 2026-10-07): set a non-default Program Bank Select Map on the Z1 (e.g. B = 0/5), reconnect - Prev/Next and Load from Bank still land on the right bank - LOW PRIORITY (owner 12-10): the setting was not found on the panel; the map is read fine (A Off/Off, B 0/1)
+- CHECK ON HARDWARE (Z1, built 2026-11-07): a step between two programs of the same name still says unconfirmed (A000 -> A001 "Desert Winds" confirmed white 12-10)
 - Z1: Multi Set name and arpeggio pattern name - shown nowhere yet, and not editable
 - CHECK BY HAND (Z1, built 2026-10-25): Arpeggio > Pattern > Grid after a Sync - the cells and Vel/Gate bars match the Steps pages; click and drag along a row sets the tones, a drag across the bars draws Vel/Gate, and the Z1 plays the edit; steps past Pattern Length dimmed
 - Z1 Arpeggio > Steps > 13-18: step 15 (a117-a122) reported on the wrong page; z1.txt and the parser both put it on 13-18 (checked 2026-11-07) - look on screen for where it shows
@@ -56,7 +52,6 @@ Bugs
 - Grid/table control for the other big tables (User Scale 2, user group names, program-select maps): the `steps` element covers bit rows and bars; these want a value-per-cell table
 - CHECK BY HAND (Z1, built 2026-10-20): in Multi mode on the Z1, turn a timbre's knob - the matching Timbre tab follows; edit Multi Effects and Arpeggio from SynthPatchLibEdit and hear them
 - Z1: Global's User Scale 2 (128 notes), the 16 user group names and the MIDI program-select maps - tables too big for dials (see the grid/table item)
-- CHECK ON HARDWARE (Z1, built 2026-10-07, writes Global): edit a Global or MIDI setting from SynthPatchLibEdit (group 0) and read it back - reading is confirmed, writing not tried
 - CHECK BY HAND (Z1, built 2026-10-07): drag the envelope points on EG 1-4 and Amp > EG - times move sideways, levels up and down, Shift locks to one direction; the dials follow
 - Z1: the PE knobs' Parameter list beyond entry 158 names the current oscillator model's own parameters; it shows "OSC Model n" for now
 

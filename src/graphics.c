@@ -453,7 +453,9 @@ static void backdoor_dump_state(char * out, size_t outMax) {
     tPanelSection * sections[PANEL_MAX_SECTIONS];
     uint32_t        sectionCount = synth_current_page_sections(sections, PANEL_MAX_SECTIONS);
 
-    used += (size_t)snprintf(out + used, outMax - used, "OK\npage=%s\n", synth_current_page());
+    used += (size_t)snprintf(out + used, outMax - used, "OK\npage=%s\nname=\"%s\" program=%d certainty=%d\n",
+                             synth_current_page(), gDevice.progName, (int)gDevice.currentProgram,
+                             (int)gDevice.programCertainty);
 
     for (uint32_t s = 0; (s < sectionCount) && (used < outMax); s++) {
         tPanelSection * section = sections[s];
@@ -539,6 +541,16 @@ static void backdoor_dispatch(const char * cmd, const char * arg, GLFWwindow * w
         backdoor_screenshot(win, arg);
     } else if (strcmp(cmd, "MENU") == 0) {
         backdoor_menu(arg);
+    } else if (strcmp(cmd, "NAV") == 0) {
+        // the Prev/Next buttons: NAV -1 / NAV 1
+        int32_t delta = 0;
+
+        if (sscanf(arg, "%d", &delta) != 1) {
+            backdoor_write_result("ERROR: expected 'NAV <delta>'\n");
+            return;
+        }
+        synth_navigate_preset(delta);
+        backdoor_write_result("OK\n");
     } else if (strcmp(cmd, "KORGSELECT") == 0) {
         // notes §11
         uint32_t bank = 0;

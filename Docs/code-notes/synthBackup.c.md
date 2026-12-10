@@ -355,9 +355,8 @@ don't need to be atomic themselves.
 ## 22. `on_store_patch_to_bank_korg_confirmed()`
 
 Confirmed-callback for the Korg-style (Z1) branch — a single PROGRAM
-WRITE REQUEST (func 0x11), no local fetch/convert step or async reply to
-wait for (see synth_send_korg_program_write_request()'s own comment,
-synthComms.h). "Store..." rather than a generic "Continue" — matches
+WRITE REQUEST (func 0x11), no local fetch/convert step; the result is
+shown when the synth's reply arrives (§139). "Store..." rather than a generic "Continue" — matches
 what this action actually does.
 
 ## 23. `on_store_patch_to_bank_moog_confirmed()`
@@ -1689,3 +1688,14 @@ Korg device gets the same rules as the Moog: only a confirmed slot is overwritte
 ones are refused with the reason. The write is the device's own Program Write Request to that bank and
 program (the same path as Store Patch to Bank...), after a confirmation that names the slot and its cached
 name.
+
+## 139. Waiting for a Korg Program Write's reply
+
+A Program Write Request (func 0x11) is answered by WRITE COMPLETED (0x21) or WRITE ERROR (0x22). Until
+2026-12-10 the store showed "Sent - should now match" at once, under the title "Store Patch to Bank" even from
+Store to Current Slot, and numbered the slot "Program 128" where the label says A127. Now the confirm callback
+only sends and stamps the time; the MIDI thread posts the reply into an atomic, and synth_backup_flush_store()
+(main loop) shows the result under the title of the command that started it, naming the slot as the synth
+does. No reply within 3 s says so instead of claiming success. A write error is most often the synth's memory
+protect.
+

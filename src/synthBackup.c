@@ -179,24 +179,67 @@ void synth_backup_current_patch(void) {
 }
 
 // notes §21
-static uint8_t  gPendingStoreBank         = 0;
-static uint32_t gPendingStorePresetNumber = 0;
+static uint8_t      gPendingStoreBank         = 0;
+static uint32_t     gPendingStorePresetNumber = 0;
 // notes §135
-static bool     gStoreVerifyCurrentSlot   = false;
-static char     gStoreExpectedName[SYNTH_PROG_NAME_MAXLEN];
+static bool         gStoreVerifyCurrentSlot   = false;
+static char         gStoreExpectedName[SYNTH_PROG_NAME_MAXLEN];
+// notes §139
+static const char * gPendingStoreTitle        = "Store Patch to Bank";
+static char         gPendingStoreSlot[24];
+static double       gKorgWriteSentMs          = 0.0;
+static _Atomic int  gKorgWriteReply           = eKorgWriteReplyNone;
+#define KORG_WRITE_REPLY_TIMEOUT_MS    3000.0
+
+static double backup_monotonic_ms(void);
+
+// The slot as the synth shows it: "A127" for bank 0, program 128.
+static void korg_slot_label(uint8_t bank, uint32_t presetNumber, char * out, size_t outSize) {
+    const tPanelConfig * cfg = synth_panel_config();
+
+    if (bank < cfg->bankCount) {
+        snprintf(out, outSize, "%s%03u", cfg->banks[bank].name, (unsigned)(presetNumber - 1));
+    } else {
+        snprintf(out, outSize, "%c%03u", bank ? 'B' : 'A', (unsigned)(presetNumber - 1));
+    }
+}
+
+void synth_backup_korg_write_reply(bool written) {
+    atomic_store(&gKorgWriteReply, written ? eKorgWriteReplyWritten : eKorgWriteReplyError);
+}
+
+static void flush_korg_write_reply(void) {
+    char message[200];
+
+    if (gKorgWriteSentMs == 0.0) {
+        return;
+    }
+    int  reply = atomic_exchange(&gKorgWriteReply, eKorgWriteReplyNone);
+
+    if (reply == eKorgWriteReplyWritten) {
+        snprintf(message, sizeof(message), "Stored - the synth confirms %s now holds the edit buffer.", gPendingStoreSlot);
+    } else if (reply == eKorgWriteReplyError) {
+        snprintf(message, sizeof(message), "The synth refused the write - %s was not changed. Its memory protect may be on.", gPendingStoreSlot);
+    } else if ((backup_monotonic_ms() - gKorgWriteSentMs) >= KORG_WRITE_REPLY_TIMEOUT_MS) {
+        snprintf(message, sizeof(message), "No reply from the synth - %s may not have been written. Check the synth's display.", gPendingStoreSlot);
+    } else {
+        return;
+    }
+    gKorgWriteSentMs = 0.0;
+    LOG_DEBUG("Store: %s\n", message);
+    show_alert(gPendingStoreTitle, message);
+}
 
 // notes §22
 static void on_store_patch_to_bank_korg_confirmed(bool confirmed) {
-    char message[160];
-
     if (!confirmed) {
         LOG_DEBUG("Store: cancelled at confirmation\n");
         return;
     }
+    korg_slot_label(gPendingStoreBank, gPendingStorePresetNumber, gPendingStoreSlot, sizeof(gPendingStoreSlot));
+    atomic_store(&gKorgWriteReply, eKorgWriteReplyNone);
+    gKorgWriteSentMs = backup_monotonic_ms();
     synth_send_korg_program_write_request(gPendingStoreBank, gPendingStorePresetNumber);
-    snprintf(message, sizeof(message), "Sent — Bank %c, Program %u should now match the current edit buffer.",
-             gPendingStoreBank ? 'B' : 'A', (unsigned)gPendingStorePresetNumber);
-    show_alert("Store Patch to Bank", message);
 }
 
 // notes §23
@@ -233,9 +276,12 @@ void synth_store_patch_to_bank(uint8_t bank, uint32_t presetNumber) {
 
     // notes §24
     if (!synth_panel_config()->moogStyleDump) {
+        char slot[24];
+
+        korg_slot_label(bank, presetNumber, slot, sizeof(slot));
+        gPendingStoreTitle = "Store Patch to Bank";
         snprintf(message, sizeof(message),
-                 "This will overwrite Bank %c, Program %u on the connected device with the CURRENT edit buffer. This cannot be undone.",
-                 bank ? 'B' : 'A', (unsigned)presetNumber);
+                 "This will overwrite %s on the connected device with the CURRENT edit buffer. This cannot be undone.", slot);
         show_confirm("Store Patch to Bank", message, "Store...", on_store_patch_to_bank_korg_confirmed);
         return;
     }
@@ -317,6 +363,7 @@ void synth_store_patch_to_current_slot(void) {
     if (korg) {
         gPendingStoreBank         = (uint8_t)(gDevice.currentProgram / 128);
         gPendingStorePresetNumber = (uint32_t)(gDevice.currentProgram % 128) + 1;
+        gPendingStoreTitle        = STORE_CURRENT_TITLE;
         snprintf(message, sizeof(message), "This will overwrite %s (\"%s\") on the connected device with the CURRENT edit buffer. "
                  "This cannot be undone.", slot, synth_backup_cached_preset_name(presetNumber));
         show_confirm(STORE_CURRENT_TITLE, message, "Store...", on_store_patch_to_bank_korg_confirmed);
@@ -1826,6 +1873,8 @@ static uint8_t * convert_panel_dump_to_preset_dump(const uint8_t * src, uint32_t
 
 // notes §95
 void synth_backup_flush_store(void) {
+    flush_korg_write_reply();
+
     if (!gStoreReplyReady) {
         return;
     }

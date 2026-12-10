@@ -2148,9 +2148,11 @@ void synth_handle_message(const uint8_t * data, uint32_t length) {
             break;
         case SYNTH_FUNC_WRITE_COMPLETED:
             LOG_DEBUG("Write completed\n");
+            synth_backup_korg_write_reply(true);
             break;
         case SYNTH_FUNC_WRITE_ERROR:
             LOG_ERROR("Write error\n");
+            synth_backup_korg_write_reply(false);
             break;
         case SYNTH_FUNC_DATA_FORMAT_ERROR:
             LOG_ERROR("Data format error\n");

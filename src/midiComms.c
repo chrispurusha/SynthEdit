@@ -615,6 +615,8 @@ static void dispatch_program_change(uint8_t channel, uint8_t program) {
 // ── SysEx dispatch ────────────────────────────────────────────────────────────
 
 static void dispatch_sysex(MIDIEndpointRef src, const uint8_t * data, uint32_t length) {
+    LOG_DEBUG("[%.1fms] SysEx from 0x%08X (device 0x%08X) len=%u\n", debug_elapsed_ms(), (unsigned)src,
+              (unsigned)gMidiSource, (unsigned)length);
     if (gDevice.connected && ((gMidiSource == 0) || (src == gMidiSource))) {
         atomic_store(&gHeardFrom, src);
     }

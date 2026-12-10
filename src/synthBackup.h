@@ -133,6 +133,14 @@ uint32_t synth_backup_unique_preset_named(const char * name);        // 0 = none
 bool synth_backup_cached_name_is(uint32_t presetNumber, const char * name);
 const char * synth_backup_cached_preset_name(uint32_t presetNumber); // "" if out of range
 
+// A Korg Program Write Request's reply, from the MIDI thread - synthBackup.c notes §139.
+typedef enum {
+    eKorgWriteReplyNone = 0,
+    eKorgWriteReplyWritten,
+    eKorgWriteReplyError,
+} tKorgWriteReply;
+void synth_backup_korg_write_reply(bool written);
+
 // notes §31
 void synth_backup_flush_store(void);
 
