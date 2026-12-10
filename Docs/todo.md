@@ -90,10 +90,9 @@ Kronos
 Supernova II
 
 - layouts/sn2.txt is generated from Sn2Alike (2026-12-10): reads A000 and sends edits to the edit buffer. Still to do:
-- Banks other than A, and the current program: follow program changes from the instrument (does it send them?) and request that program's bank; bank select for the app's Prev/Next
 - The three oscillator Shape switches (stored as type codes 0, 1, 4) and Unison (voices in bits of byte 238 with a flag): a layout way to map a choice to non-contiguous stored values
 - Name editing, Store to a memory location (command 02 writes flash - one write, confirmed), and bank backup through the librarian
-- Whether to try the identity reply again now the selector is right, instead of the fixed channel 7
+- At connect the current program is unknown, so A000 is shown whatever the instrument is on until it or the app changes program: settle it by name against the kept bank, as the Z1 does (startupProgram, synthComms.c notes §101)
 
 - First see whether the layout format can describe a device with no single-parameter message, where an edit sends the whole edit buffer (two messages) and fields share bytes
 - Then take the panel from Sn2Alike's pages, values in their units where Sn2Alike shows them

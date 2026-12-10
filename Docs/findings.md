@@ -28,8 +28,16 @@ notes §109): a program in two messages (02 main, 1F extension), and an edit sen
   11/12, /Volumes/ext-ssd/Captures/SynthPatchLibEdit/sn2_*.wav), and back restored it.
 - The first edit replaced what the edit buffer held (the first take was 7 dB louder than every take after the
   send): the app's whole program goes in. Stored programs are untouched.
-- Identity: no reply on the wrong selector position, so the layout uses channel 7 with `channelDetect no`; the
-  device byte is the instrument's Global MIDI channel less 1 (06).
+- Banks (later the same day): the instrument sends Bank Select LSB alone (CC 32, A-H = 5-12) and then the program
+  change from its panel, and its bank replies carry that number as their bank byte (a Total dump numbers them from
+  0). The app asked for bank A on EVERY program change - 43 s of SysEx, which the owner saw as the instrument
+  "transmitting a lot" - and showed bank A's program whatever the bank. Now every bank read is kept (synthComms.c
+  notes §110): A001 and A002 from the copy, B000 "Filtered H2O" after one request for bank B, B005 and A005 from
+  the copies, the names all as the owner's backup has them. Owner confirmed: the instrument followed the app to
+  A005, and the app followed a step made on the instrument's panel.
+- Identity: no reply on the wrong selector position, so the layout first used channel 7 with `channelDetect no`.
+  On the right one it answers F0 7E 06 06 02 00 20 29 01 00 24 00 28 00 00 00 F7 - device byte 06, the Global
+  MIDI channel less 1 - and the layout now connects by it.
 
 2026-12-10  NORD LEAD 3: A LAYOUT GENERATED FROM NL3ALIKE, CHECKED ON THE INSTRUMENT (TM-1, CH 2)
 ------------------------------------------------------------------------------------------------------

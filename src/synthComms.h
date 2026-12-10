@@ -110,6 +110,7 @@ int32_t synth_take_reported_mode(void);
 
 // notes §12
 void synth_request_state_dump(void);
+void synth_request_state_dump_fresh(void);   // Sync: ask the device even where a copy is kept (notes §110)
 
 // notes §13
 bool synth_dump_patch_in_flight(void);

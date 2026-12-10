@@ -1276,22 +1276,113 @@ static int32_t matching_part(const uint8_t * data, uint32_t length) {
     return -1;
 }
 
-static void handle_parts_dump(const uint8_t * data, uint32_t length) {
+// notes §110: every program of every bank read is kept, so a program change shows it without asking again
+#define PARTS_REQUEST_WAIT_MS    (60000.0)   // a bank asked for and not finished is not asked for again before this
+
+static uint8_t gPartCache[PANEL_MAX_BANKS][128][PANEL_MAX_DUMP_PARTS][PART_MAX_BYTES];
+static uint8_t gPartCacheHead[PANEL_MAX_BANKS][128][PANEL_MAX_DUMP_PARTS][16];
+static uint8_t gPartCacheHave[PANEL_MAX_BANKS][128];   // one bit per part
+static bool    gPartsForceRead;
+static int32_t gPartsRequestedBank = -1;
+static double  gPartsRequestedMs;
+
+static bool parts_cached(void) {
+    tPanelConfig * cfg = synth_panel_config();
+
+    return (cfg->dumpBankAt >= 0) && (cfg->dumpProgramAt >= 0);
+}
+
+static int32_t parts_current_bank(void) {
+    return (gDevice.currentProgram >= 0) ? (gDevice.currentProgram / 128) : 0;
+}
+
+static int32_t parts_current_program(void) {
+    return (gDevice.currentProgram >= 0) ? (gDevice.currentProgram % 128) : 0;
+}
+
+static void apply_part(int32_t part, const uint8_t * head, const uint8_t * bytes);
+
+// True when the current program is shown from the copy, or its bank is already on its way
+static bool parts_request_not_needed(int32_t bank) {
     tPanelConfig * cfg     = synth_panel_config();
-    int32_t        part    = matching_part(data, length);
-    int32_t        wanted  = (gDevice.currentProgram >= 0) ? (gDevice.currentProgram % 128) : 0;
-    uint32_t       updated = 0;
+    int32_t        program = parts_current_program();
+    bool           force   = gPartsForceRead;
+    uint8_t        all     = (uint8_t)((1u << cfg->dumpPartCount) - 1u);
+
+    gPartsForceRead     = false;
+
+    if (!parts_cached() || (bank < 0) || (bank >= PANEL_MAX_BANKS)) {
+        return false;
+    }
+
+    if (!force && (gPartCacheHave[bank][program] == all)) {
+        for (uint32_t p = 0; p < cfg->dumpPartCount; p++) {
+            apply_part((int32_t)p, gPartCacheHead[bank][program][p], gPartCache[bank][program][p]);
+        }
+
+        LOG_DEBUG("Program %d of bank %d shown from the kept copy\n", (int)program, (int)bank);
+        return true;
+    }
+
+    if (!force && (gPartsRequestedBank == bank) && ((monotonic_ms() - gPartsRequestedMs) < PARTS_REQUEST_WAIT_MS)) {
+        return true;
+    }
+    gPartsRequestedBank = bank;
+    gPartsRequestedMs   = monotonic_ms();
+    return false;
+}
+
+void synth_request_state_dump_fresh(void) {
+    gPartsForceRead = true;
+    synth_request_state_dump();
+}
+
+static void handle_parts_dump(const uint8_t * data, uint32_t length) {
+    tPanelConfig *  cfg   = synth_panel_config();
+    int32_t         part  = matching_part(data, length);
 
     if (part < 0) {
         LOG_DEBUG("Ignoring non-target SysEx (len=%u)\n", (unsigned)length);
         return;
     }
+    const uint8_t * bytes = &data[cfg->dumpParts[part].dataAt];
 
-    if ((cfg->dumpProgramAt >= 0) && ((uint32_t)cfg->dumpProgramAt < length) && (data[cfg->dumpProgramAt] != wanted)) {
-        return;   // another program of a bank being sent
+    if (parts_cached() && ((uint32_t)cfg->dumpBankAt < length) && ((uint32_t)cfg->dumpProgramAt < length)) {
+        uint32_t bank    = PANEL_MAX_BANKS;   // the dump names its bank by the Bank Select value that picks it
+        uint32_t program = data[cfg->dumpProgramAt];
+
+        for (uint32_t b = 0; b < cfg->bankCount; b++) {
+            if (data[cfg->dumpBankAt] == (uint8_t)((cfg->banks[b].lsb >= 0) ? cfg->banks[b].lsb : cfg->banks[b].msb)) {
+                bank = b;
+            }
+        }
+
+        if ((bank < PANEL_MAX_BANKS) && (program < 128)) {
+            memcpy(gPartCache[bank][program][part], bytes, cfg->dumpParts[part].length);
+            memcpy(gPartCacheHead[bank][program][part], data, (cfg->dumpParts[part].dataAt < 16) ? cfg->dumpParts[part].dataAt : 16);
+            gPartCacheHave[bank][program] |= (uint8_t)(1u << part);
+
+            if ((program == 127) && (part == (int32_t)cfg->dumpPartCount - 1) && (gPartsRequestedBank == (int32_t)bank)) {
+                gPartsRequestedBank = -1;   // the whole bank is in
+            }
+        }
+
+        if (((int32_t)bank != parts_current_bank()) || ((int32_t)program != parts_current_program()) || (bank >= PANEL_MAX_BANKS)) {
+            return;   // another program of a bank being sent: kept, not shown
+        }
+    } else if ((cfg->dumpProgramAt >= 0) && ((uint32_t)cfg->dumpProgramAt < length) && (data[cfg->dumpProgramAt] != parts_current_program())) {
+        return;
     }
-    memcpy(gPartData[part], &data[cfg->dumpParts[part].dataAt], cfg->dumpParts[part].length);
-    memcpy(gPartHead[part], data, (cfg->dumpParts[part].dataAt < sizeof(gPartHead[part])) ? cfg->dumpParts[part].dataAt : sizeof(gPartHead[part]));
+    apply_part(part, data, bytes);
+}
+
+// One message of the current program: the copy an edit is made to, the name, and the dials it holds
+static void apply_part(int32_t part, const uint8_t * head, const uint8_t * bytes) {
+    tPanelConfig * cfg     = synth_panel_config();
+    uint32_t       updated = 0;
+
+    memcpy(gPartData[part], bytes, cfg->dumpParts[part].length);
+    memcpy(gPartHead[part], head, (cfg->dumpParts[part].dataAt < sizeof(gPartHead[part])) ? cfg->dumpParts[part].dataAt : sizeof(gPartHead[part]));
     gPartHave[part] = true;
     gPartsDirty     = false;   // what the synth sent replaces an edit not yet sent
 
@@ -1327,7 +1418,7 @@ static void handle_parts_dump(const uint8_t * data, uint32_t length) {
         }
     }
 
-    LOG_DEBUG("Program part %d of program %d: \"%s\", %u dial(s) updated\n", (int)part, (int)wanted, gDevice.progName, (unsigned)updated);
+    LOG_DEBUG("Program part %d of program %d: \"%s\", %u dial(s) updated\n", (int)part, (int)parts_current_program(), gDevice.progName, (unsigned)updated);
 }
 
 // An edited dial's value, written into the part it lives in; true if it has a place there
@@ -1686,11 +1777,19 @@ void synth_request_state_dump(void) {
 
     if (cfg->partsDump && (cfg->stateRequestSysExLen > 0)) {
         uint8_t msg[sizeof(cfg->stateRequestSysEx)];
+        int32_t bank = parts_current_bank();
 
+        if (parts_request_not_needed(bank)) {
+            return;
+        }
         memcpy(msg, cfg->stateRequestSysEx, cfg->stateRequestSysExLen);
 
         if (cfg->stateRequestDeviceAt >= 0) {
             msg[cfg->stateRequestDeviceAt] = gDevice.id;
+        }
+
+        if ((cfg->stateRequestBankAt >= 0) && (bank < (int32_t)cfg->bankCount)) {
+            msg[cfg->stateRequestBankAt] = (uint8_t)((cfg->banks[bank].lsb >= 0) ? cfg->banks[bank].lsb : cfg->banks[bank].msb);
         }
         midi_send(msg, cfg->stateRequestSysExLen);
         LOG_DEBUG("Sent the device state request (%u bytes, device byte %u)\n", (unsigned)cfg->stateRequestSysExLen, (unsigned)gDevice.id);

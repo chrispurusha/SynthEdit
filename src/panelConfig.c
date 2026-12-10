@@ -700,6 +700,10 @@ static void process_line(tPanelConfig * config, tPanelSection ** currentSection,
         config->stateRequestSysExLen = valueCount;
 
         for (uint32_t b = 0; b < valueCount; b++) {
+            if (strcmp(tokens[1 + b], "bank") == 0) {
+                config->stateRequestBankAt = (int32_t)b;   // the current bank's Bank Select value, filled in when sent
+            }
+
             if (strcmp(tokens[1 + b], "dev") == 0) {
                 config->stateRequestDeviceAt = (int32_t)b;   // the device byte, filled in when sent
             }
@@ -711,6 +715,8 @@ static void process_line(tPanelConfig * config, tPanelSection ** currentSection,
         config->partsDump     = (strcmp(tokens[1], "parts") == 0);
     } else if (strcmp(keyword, "dumpChecksum") == 0) {
         config->dumpChecksumFrom = (int32_t)strtol(tokens[1], NULL, 0);   // "dumpChecksum <first byte>"
+    } else if (strcmp(keyword, "dumpBankAt") == 0) {
+        config->dumpBankAt = (int32_t)strtol(tokens[1], NULL, 0);
     } else if (strcmp(keyword, "dumpProgramAt") == 0) {
         config->dumpProgramAt = (int32_t)strtol(tokens[1], NULL, 0);
     } else if (strcmp(keyword, "dumpPart") == 0) {
@@ -944,7 +950,7 @@ static void process_line(tPanelConfig * config, tPanelSection ** currentSection,
 }
 
 bool load_panel_config(const char * path, tPanelConfig * config) {
-    FILE *          file           = fopen(path, "r");
+    FILE * file = fopen(path, "r");
 
     if (!file) {
         LOG_ERROR("panelConfig: failed to open '%s'\n", path);
@@ -957,6 +963,8 @@ bool load_panel_config(const char * path, tPanelConfig * config) {
     config->dumpReplyCommand        = -1;
     config->dumpProgramAt           = -1;
     config->dumpChecksumFrom        = -1;
+    config->stateRequestBankAt      = -1;
+    config->dumpBankAt              = -1;
     config->stateRequestDeviceAt    = -1;
     config->presetNameOffset        = -1;    // overridden by an explicit "presetNameOffset" line
     config->bankMapReplyFunc        = -1;

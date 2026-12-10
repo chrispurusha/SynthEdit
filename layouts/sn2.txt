@@ -2,12 +2,15 @@
 # each parameter sits in a program). Regenerate rather than edit by hand.
 #
 # Identity confirmed on the instrument (2026-07-06): 00 20 29, family 01, member 24; the reply's device byte is
-# the instrument's Global MIDI channel less 1, and it refuses SysEx with any other. Cutoff and Resonance also
+# the instrument's Global MIDI channel less 1, and it refuses SysEx with any other: the app connects by that
+# reply (checked through the TM-1 2026-12-10) and takes the device byte from it. Cutoff and Resonance also
 # answer controllers 105/106 (confirmed the same day).
 #
 # A program is two messages after F0 00 20 29 01 24 <device>: the main dump (command 02, 286 bytes of data)
 # and its extension (1F, 88 bytes), each with bank and program at bytes 8 and 9 and the data from byte 10;
-# dumpOffset counts from there. Sync asks for bank A (12 05) and keeps the current program's two messages.
+# dumpOffset counts from there. The instrument selects its program banks A-H with Bank Select LSB 5-12 alone
+# (it sends CC 32 then the program change from its panel), asks for a bank by the same number (12 <bank>), and
+# names the bank by that number in its reply. The app keeps every bank it has read; Sync asks again.
 # An edit is written into them and the whole program goes to the edit buffer (00, then 1E, format 09) -
 # never to memory, which is command 02.
 
@@ -16,16 +19,22 @@ description     Generated from Sn2Alike; the whole program sent to the edit buff
 manufacturerId  0x00 0x20 0x29
 familyId        0x01
 memberId        0x24
-identityQuery   no
-midiChannel     7
-channelDetect   no
 midiPort        Elektron TM-1
 supportsKorgProgramDump no
 dumpFormat      parts
 dumpPart reply F0 00 20 29 01 24 * 02 dataAt 10 length 286 send F0 00 20 29 01 24 dev 00 09
 dumpPart reply F0 00 20 29 01 24 * 1F dataAt 10 length 88 send F0 00 20 29 01 24 dev 1E 09
+dumpBankAt      8
 dumpProgramAt   9
-stateRequestSysEx 0xF0 0x00 0x20 0x29 0x01 0x24 dev 0x12 0x05 0xF7
+stateRequestSysEx 0xF0 0x00 0x20 0x29 0x01 0x24 dev 0x12 bank 0xF7
+bankSelect      A -1 5
+bankSelect      B -1 6
+bankSelect      C -1 7
+bankSelect      D -1 8
+bankSelect      E -1 9
+bankSelect      F -1 10
+bankSelect      G -1 11
+bankSelect      H -1 12
 panelNameOffset 0
 panelNameLen    16
 

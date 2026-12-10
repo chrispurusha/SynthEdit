@@ -402,6 +402,8 @@ typedef struct {
     int32_t  dumpProgramAt;                // the reply byte holding the program number; -1 = none
     int32_t  dumpChecksumFrom;             // notes §65: a sum7 of the sent bytes from here to the data's end; -1 = none
     int32_t  stateRequestDeviceAt;         // "dev" in stateRequestSysEx; -1 = none
+    int32_t  stateRequestBankAt;           // notes §65: "bank" there, the current bank's Bank Select value; -1 = none
+    int32_t  dumpBankAt;                   // the reply byte holding the bank (0 = the first declared); -1 = none
 } tPanelConfig;
 
 // True if `page` is `prefix` or a page below it in the path.

@@ -1457,3 +1457,15 @@ render loop: the first at most every 500 ms, the next 200 ms after it - Sn2Alike
 A dial that also has a controller sends it at once and is still written into the copy, so the next whole send
 keeps it. Nothing is sent until a program has been read: the copy is what an edit is made to. The first edit puts
 the whole of the app's program in the device's edit buffer, replacing anything unsaved there.
+
+## 110. Every bank read is kept
+
+A device that only sends whole banks (the Supernova II: 128 programs, about 43 s) was asked for a bank on every
+program change, and the program shown was bank A's whatever bank it was in (2026-12-10). Now each program message
+that arrives is kept by bank and program - `dumpBankAt` names the reply byte holding the bank, as the Bank Select
+value that picks it (the Supernova's 5-12, the same numbers its bank request takes), `dumpProgramAt` the program -
+and a program change, from the device or the app's Prev/Next, shows the program from the copy when it is there.
+Otherwise its bank is requested, "bank" in `stateRequestSysEx` replaced by the current bank's Bank Select value,
+and not again while that bank is on its way (60 s, or until its program 127 is in). Sync
+(`synth_request_state_dump_fresh()`) asks the device whatever is kept: a program stored from the panel changes
+memory behind the copy.
