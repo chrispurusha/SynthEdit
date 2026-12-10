@@ -574,7 +574,7 @@ static void dispatch_cc(uint8_t channel, uint8_t cc, uint8_t value) {
               (unsigned)(channel + 1), (unsigned)cc, (unsigned)value);
 
     // notes §22
-    if (!synth_panel_config()->supportsIdentity && channel_is_automatic() && (gDevice.id != channel)) {
+    if (!synth_panel_config()->supportsIdentity && !synth_panel_config()->channelFixed && channel_is_automatic() && (gDevice.id != channel)) {
         LOG_DEBUG("Auto-detected device MIDI channel: %u (was %u)\n",
                   (unsigned)(channel + 1), (unsigned)(gDevice.id + 1));
         gDevice.id = channel;
@@ -601,7 +601,7 @@ static void dispatch_program_change(uint8_t channel, uint8_t program) {
     LOG_DEBUG("Program Change ch=%u program=%u — reloading current state\n",
               (unsigned)(channel + 1), (unsigned)program);
 
-    if (!synth_panel_config()->supportsIdentity && channel_is_automatic() && (gDevice.id != channel)) {
+    if (!synth_panel_config()->supportsIdentity && !synth_panel_config()->channelFixed && channel_is_automatic() && (gDevice.id != channel)) {
         gDevice.id = channel;
     }
     synth_note_program_change(program, true); // types.h notes §2

@@ -334,6 +334,8 @@ static void parse_dial_line(const tPanelConfig * config, tPanelSection * section
             dial->asDial = (strtoul(val, NULL, 0) != 0);
         } else if (strcmp(key, "asMenu") == 0) {
             dial->asMenu = (strtoul(val, NULL, 0) != 0);
+        } else if (strcmp(key, "ccShare") == 0) {
+            dial->ccShare = (strtoul(val, NULL, 0) != 0);
         } else if (strcmp(key, "wireSigned") == 0) {
             dial->wireSigned = (strtoul(val, NULL, 0) != 0);
         } else if (strcmp(key, "linkedMaxDial") == 0) {
@@ -678,6 +680,8 @@ static void process_line(tPanelConfig * config, tPanelSection ** currentSection,
         strncpy(config->scrollDialId, tokens[1], sizeof(config->scrollDialId) - 1);
     } else if (strcmp(keyword, "identityQuery") == 0) {
         config->supportsIdentity = (strcmp(tokens[1], "no") != 0);
+    } else if (strcmp(keyword, "channelDetect") == 0) {
+        config->channelFixed = (strcmp(tokens[1], "no") == 0);
     } else if (strcmp(keyword, "midiChannel") == 0) {
         config->midiChannel = (uint32_t)strtoul(tokens[1], NULL, 0);
     } else if (strcmp(keyword, "midiPort") == 0) {
@@ -697,6 +701,13 @@ static void process_line(tPanelConfig * config, tPanelSection ** currentSection,
         }
     } else if (strcmp(keyword, "dumpFormat") == 0) {
         config->moogStyleDump = (strcmp(tokens[1], "moog") == 0);
+        config->bitstreamDump = (strcmp(tokens[1], "bitstream") == 0);
+    } else if (strcmp(keyword, "dumpReplyCommand") == 0) {
+        config->dumpReplyCommand = (int32_t)strtol(tokens[1], NULL, 0);
+    } else if (strcmp(keyword, "dumpPayloadAt") == 0) {
+        config->dumpPayloadAt = (uint32_t)strtoul(tokens[1], NULL, 0);
+    } else if (strcmp(keyword, "dumpBodyLength") == 0) {
+        config->dumpBodyLength = (uint32_t)strtoul(tokens[1], NULL, 0);
     } else if (strcmp(keyword, "supportsKorgProgramDump") == 0) {
         config->supportsKorgProgramDump = (strcmp(tokens[1], "no") != 0);
     } else if (strcmp(keyword, "productId") == 0) {
@@ -901,6 +912,7 @@ bool load_panel_config(const char * path, tPanelConfig * config) {
     config->supportsIdentity        = true;  // overridden by an explicit "identityQuery no" line
     config->supportsKorgProgramDump = true;  // overridden by an explicit "supportsKorgProgramDump no" line — see its own field comment in panelConfig.h
     config->panelNameOffset         = -1;    // overridden by an explicit "panelNameOffset" line
+    config->dumpReplyCommand        = -1;
     config->presetNameOffset        = -1;    // overridden by an explicit "presetNameOffset" line
     config->bankMapReplyFunc        = -1;
     config->pcTransmitOffset        = -1;

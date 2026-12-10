@@ -12,11 +12,14 @@ CT (priority order)
 - Waldorf Pulse 2 support (CT 2026-10-17): a layouts/pulse2.txt - every sound parameter has a CC (range, value names, channel), the external input as osc 3 shape EXT; take the CC table from Waldorf's published Pulse 2 manual, not from anything else (repo is public); where the instrument behaves differently from the manual, confirm it on the hardware and document it as observed behaviour
 - Pulse 2 sound dumps (CT 2026-10-17): request and save single sounds and DUMP ALL SOUNDS as .syx through the layout, the way the other synths back up; Pulse2Alike will import them for A/B against the instrument
 
+- Hardware-patch plug-in (CT 2026-12-10, idea): like Moog's Minitaur plug-in, a VST3/AU that keeps a hardware synth's patch in the DAW project and sends it to the instrument when the project loads, for every device with a layout - the patch saved with the song, not in the synth's memory
+- With it: presets held in the plug-in (our collection), sent to the hardware's edit buffer on a program change from the host, so the DAW selects sounds without storing them in the synth
+
 Converge on the AllAlike panels (CT 2026-11-23; after the current priority) - the rules are AllAlike/Docs/panel-layout.md
 
 - Supernova II in full: rebuild layouts/sn2.txt from Sn2Alike - the same tabs, sections, names, order and colours, and the program dump map from its patch code (sn2.txt today is two CCs and no SysEx); confirm on the hardware
 - Restyle the existing layouts (Voyager, Minitaur, Z1, Kronos) to the AllAlike rules: controls left to right in signal order, uppercase section titles, the shared section colours (PLAY rose, OUTPUT sage, CONTROL wheat, PLUG-IN steel blue), global settings as the last tab
-- New layouts generated from an Alike's tables where SynthPatchLibEdit has none: Pulse 2 (Pulse2Alike; replaces the hand-written CC plan above) and Nord Lead 3 (Nl3Alike)
+- New layouts generated from an Alike's tables where SynthPatchLibEdit has none: Pulse 2 (Pulse2Alike; replaces the hand-written CC plan above); Nord Lead 3 done 2026-12-10
 - Renderer to match (decide whether to share through SynthLib): two-option flip buttons, a list only for 3+, OFF/REST/BYPASS dimmed, values in units while dragging, text shrinking to fit, grey only for unavailable
 - Layout keywords the above needs and the parser lacks: a section colour by shared name, a unit or law per dial (ms, Hz, dB, semitones), a button kind for two-option controls
 - Apply the AllAlike work to SynthPatchLibEdit (CT 2026-12-08): each Alike's parameter tables, program dump map and hardware link become that instrument's layout and librarian here - Supernova II (Sn2Alike), Virus TI (TiAlike), Pulse 2 (Pulse2Alike), Nord Lead 3 (Nl3Alike), Prophecy (ProphAlike)
@@ -26,7 +29,16 @@ Converge on the AllAlike panels (CT 2026-11-23; after the current priority) - th
 - Test without hardware first: drive a layout over IAC against a software emulation of the instrument where one is on this machine (kept off the repo), then confirm on the real instrument
 - With the same test rig: layouts from the makers' published MIDI specs for Virus A/B/C, Waldorf microQ and Microwave XT, and Nord Lead 2X - instruments no Alike covers yet
 
+Nord Lead 3 (layouts/nl3.txt, generated from Nl3Alike 2026-12-10)
+
+- The four slots (A-D, each its own sound and MIDI channel): the editor reads and edits slot A only (request byte 00, channel 2) - add a slot choice that sets both the channel and the request's slot byte, or one tab per slot
+- The 51 parameters with no controller are read-only: send them as a whole program to the slot (command 30 back, the instrument plays it from the next note) - the librarian's send-to-edit-buffer, built generically
+- Store to a memory location and bank backup (request 31 bank program), names through the same bitstream reader
+- Panel: switches of two options as flip buttons, the morph pages' -128..127 amounts, values in units (Nl3Alike's formatters)
+- Where the generator lives: it is in Claude's scratchpad, reading AllAlike/Nl3Alike/plugin/nl3Params.c and nl3Plugin.c - repo is public, ask before adding it as a tool
+
 Bugs
+
 
 - Ultimately, a plugin similar to Minitaur, which could restore the full state of a synth from Ableton/Cubase project would be great. Long term plan...
 - For voyager, controls are being sent, but not sure we're sending patches from files correctly. ...or when we request a patch to save, it's not the edit buffer patch maybe. I pulled a patch (SubAqWithPascal.syx - currently on my desktop, but when I send back to Voyager, the filter Voyager shows is 

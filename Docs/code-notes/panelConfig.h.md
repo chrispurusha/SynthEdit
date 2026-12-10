@@ -873,3 +873,30 @@ A graph or step grid may carry the title too; it then heads the graph, and the d
 section) read as part of that group - the Z1's key-track and envelope pages are built that way.
 A section's dials share one spacing, set by its widest label or value name, so a group with one long
 value list (the Z1's Retrigger controller) is best a section of its own.
+
+## 62. `dumpFormat bitstream`
+
+For a device whose program dump is one SysEx message holding a run of 7-bit bytes that, read as one stream of
+bits, are the program's 8-bit bytes (the Nord Lead 3's, from 2026-12-10). The layout names everything: the reply's
+command byte (`dumpReplyCommand`, the byte after `familyId`), where the stream starts (`dumpPayloadAt`) and how many
+bytes it unpacks to (`dumpBodyLength`); `panelNameOffset`/`panelNameLen` are plain bytes of the message. A dial's
+field starts at bit `dumpOffset * 8 + dumpBitOffset` of the unpacked body, most significant bit first, and is
+`dumpBitWidth` wide; `dumpSigned` reads two's complement as offset binary (-128..127 as 0..255), `dumpNativeMax`
+scales it as for any dump. `stateRequestSysEx` is sent as it stands.
+
+## 63. `ccShare` - a controller divided into equal shares
+
+Some devices take a switch, or a parameter with fewer than 128 steps, from a controller by dividing 0-127 into
+`max` equal shares: step = floor(cc * max / 128). The Nord Lead 3 does it for every switch and for Vibrato Amount
+(0-100: measured 2026-12-10, CC 1 stores 0, 2 stores 1, 33 stores 26, 127 stores 100). A linear `nativeMax` cannot
+reach the low steps there (it sends 1 for step 1, which stores 0), so `ccShare=1` sends the middle of the step's
+share and reads an incoming controller by share. synthComms.c notes §108.
+
+## 64. `channelDetect no` - keep the layout's channel
+
+Without an identity reply, the app follows the channel of any controller arriving from the device's port
+(midiComms.c notes §22), which is how the Voyager and Minitaur find theirs. On an interface several instruments
+share, a controller from another one moves the device's channel and every edit goes astray: on the Elektron TM-1
+a stray CC on channel 11 sent all the Nord Lead 3's edits to channel 11 (2026-12-10). `channelDetect no` keeps
+`midiChannel` as the layout gives it; a channel chosen in MIDI Ports still wins.
+

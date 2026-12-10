@@ -111,6 +111,7 @@ typedef struct {
 
     // notes §9
     bool         wireSigned;
+    bool         ccShare;       // notes §63: the device divides 0-127 into max equal shares
 
     // notes §51
     uint32_t     variantMax;    // 0 = the same range on a pageVariant's tab as on its base
@@ -319,6 +320,7 @@ typedef struct {
     // notes §25
     bool          supportsIdentity;
     uint32_t      midiChannel;                // 1-indexed; only meaningful when !supportsIdentity
+    bool          channelFixed;               // notes §64: "channelDetect no"
     // notes §26
     char          midiPortName[64];
 
@@ -329,6 +331,10 @@ typedef struct {
     // notes §28
     bool          moogStyleDump;
     uint8_t       productId;
+    bool          bitstreamDump;           // notes §62
+    int32_t       dumpReplyCommand;
+    uint32_t      dumpPayloadAt;
+    uint32_t      dumpBodyLength;
 
     // notes §29
     bool          supportsKorgProgramDump;

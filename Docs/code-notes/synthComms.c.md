@@ -1434,3 +1434,17 @@ loop works through: the next one goes out when the last has answered (or after 1
 quiet for 100 ms, and no startup probe is waiting for its reply. Every incoming SysEx stamps
 gLastSysexInMs, so a long reply still arriving holds the queue too.
 
+## 107. The bitstream dump
+
+`handle_bitstream_dump()` is the whole reader for `dumpFormat bitstream` (panelConfig.h notes §62): it checks the
+manufacturer, family and command, unpacks the stream, takes the name and sets every dial with a dump field. Every
+SysEx goes to it while that format is selected, so a device with it has no Korg or Moog handling. Writing a program
+back is not built yet.
+
+## 108. Sending and reading by share
+
+For a `ccShare` dial (panelConfig.h notes §63) the value sent is the middle of the controller values that land
+on the step - first = ceil(step * 128 / max), last = ceil((step + 1) * 128 / max) - 1 - and an incoming value v is
+step floor(v * max / 128). Checked for every max from 1 to 128 and every step; rounding the real middle instead
+fails at max 128.
+

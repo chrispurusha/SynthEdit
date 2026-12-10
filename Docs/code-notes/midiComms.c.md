@@ -263,6 +263,8 @@ actually used, so gDevice.id (and therefore every future midi_send_cc())
 tracks the real hardware instead of a possibly-stale config value. Devices
 that DO support identity already got a trustworthy channel from the
 identity reply itself (handle_identity_reply()), so leave those alone.
+Nor a layout with `channelDetect no` (panelConfig.h notes §64): on a shared
+interface another instrument's controller would move the channel.
 
 ## 23. `dispatch_program_change()`
 

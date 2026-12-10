@@ -1154,6 +1154,87 @@ static void synth_apply_pending_dump_patches(void) {
     gAwaitingFreshDumpForPatch = false;
 }
 
+// notes §107: "dumpFormat bitstream" - unpack, read every dial's field most significant bit first, take the name
+static uint32_t read_msb_field(const uint8_t * body, uint32_t bodyLen, uint32_t at, uint32_t bits) {
+    uint32_t value = 0;
+
+    for (uint32_t i = 0; i < bits; i++) {
+        uint32_t bit = at + i;
+
+        value = (value << 1) | (((bit / 8) < bodyLen) ? ((body[bit / 8] >> (7 - (bit % 8))) & 1u) : 0u);
+    }
+
+    return value;
+}
+
+static void handle_bitstream_dump(const uint8_t * data, uint32_t length) {
+    tPanelConfig * cfg                            = synth_panel_config();
+    uint32_t       n                              = cfg->manufacturerIdLen;
+    uint8_t        body[512];
+    uint32_t       bodyLen                        = 0;
+    uint32_t       acc                            = 0;
+    uint32_t       have                           = 0;
+    uint32_t       updated                        = 0;
+
+    if (  (length < cfg->dumpPayloadAt + 2) || (data[0] != MIDI_SYSEX_START) || (memcmp(&data[1], cfg->manufacturerId, n) != 0)
+       || (data[n + 2] != cfg->familyId) || ((int32_t)data[n + 3] != cfg->dumpReplyCommand)) {
+        LOG_DEBUG("Ignoring non-target SysEx (len=%u)\n", (unsigned)length);
+        return;
+    }
+
+    for (uint32_t i = cfg->dumpPayloadAt; (i < length - 1) && (bodyLen < cfg->dumpBodyLength) && (bodyLen < sizeof(body)); i++) {
+        acc   = (acc << 7) | (data[i] & 0x7Fu);
+        have += 7;
+
+        if (have >= 8) {
+            have           -= 8;
+            body[bodyLen++] = (uint8_t)(acc >> have);
+            acc            &= (1u << have) - 1u;
+        }
+    }
+
+    char           name[sizeof(gDevice.progName)] = "";
+
+    for (uint32_t i = 0; (cfg->panelNameOffset >= 0) && (i < cfg->panelNameLen) && (i < sizeof(name) - 1); i++) {
+        uint32_t at = (uint32_t)cfg->panelNameOffset + i;
+        uint8_t  c  = (at < length - 1) ? data[at] : 0;
+
+        if (c == 0) {
+            break;
+        }
+        name[i] = ((c >= 32) && (c < 127)) ? (char)c : ' ';
+    }
+
+    for (size_t end = strlen(name); (end > 0) && (name[end - 1] == ' '); end--) {
+        name[end - 1] = '\0';
+    }
+
+    if (name[0] != '\0') {
+        memcpy(gDevice.progName, name, sizeof(gDevice.progName));
+    }
+
+    for (uint32_t s = 0; s < cfg->sectionCount; s++) {
+        tPanelSection * section = &cfg->sections[s];
+
+        for (uint32_t d = 0; d < section->dialCount; d++) {
+            tPanelDial * dial = &section->dials[d];
+
+            if ((dial->dumpBitWidth == 0) || (dial->dumpOffset < 0)) {
+                continue;
+            }
+            uint32_t     raw  = read_msb_field(body, bodyLen, ((uint32_t)dial->dumpOffset * 8) + dial->dumpBitOffset, dial->dumpBitWidth);
+
+            if (dial->dumpSigned && (dial->dumpBitWidth < 32)) {
+                raw ^= 1u << (dial->dumpBitWidth - 1); // two's complement to offset binary: -128..127 reads 0..255
+            }
+            apply_dial_wire_value(dial, raw, dial->dumpNativeMax);
+            updated++;
+        }
+    }
+
+    LOG_DEBUG("Bitstream dump: \"%s\", %u body bytes, %u dial(s) updated\n", name, (unsigned)bodyLen, (unsigned)updated);
+}
+
 static void handle_moog_panel_dump(const uint8_t * data, uint32_t length) {
     const uint32_t  skip       = 1; // F0 only
 
@@ -1441,6 +1522,14 @@ static void synth_request_kronos_mode(void) {
 
 void synth_request_state_dump(void) {
     tPanelConfig * cfg = synth_panel_config();
+
+    if (cfg->bitstreamDump) {
+        if (cfg->stateRequestSysExLen > 0) {
+            midi_send(cfg->stateRequestSysEx, cfg->stateRequestSysExLen);
+            LOG_DEBUG("Sent the device state request (%u bytes)\n", (unsigned)cfg->stateRequestSysExLen);
+        }
+        return;
+    }
 
     if (!cfg->moogStyleDump && !cfg->supportsKorgProgramDump) {
         // notes §56
@@ -1919,7 +2008,9 @@ bool synth_handle_cc(uint8_t cc, uint8_t value) {
         return false;
     }
 
-    if (dial->ccLsbNumber == 0) {
+    if (dial->ccShare && (dial->ccLsbNumber == 0) && (dial->max > 0)) {
+        dial->value = (((uint32_t)value * dial->max) / 128) + (uint32_t)dial->storageOffset; // notes §108
+    } else if (dial->ccLsbNumber == 0) {
         // notes §69
         if ((dial->nativeMax != 0) && (dial->display == dialDisplayNames)) {
             dial->hasPendingCc    = true;
@@ -2094,6 +2185,12 @@ static void handle_kronos_message(const uint8_t * data, uint32_t length, uint8_t
 
 void synth_handle_message(const uint8_t * data, uint32_t length) {
     atomic_store(&gLastSysexInMs, monotonic_ms()); // notes §106
+
+    if (synth_panel_config()->bitstreamDump) {
+        handle_bitstream_dump(data, length);
+        synthlib_request_redraw();
+        return;
+    }
 
     if (synth_panel_config()->moogStyleDump) {
         // notes §77
@@ -2280,6 +2377,13 @@ void synth_set_panel_dial_value(tPanelDial * dial, uint32_t displayValue) {
         } else {
             // notes §81
             uint8_t wireValue = (dial->nativeMax != 0) ? dial->nativeValue : (uint8_t)storageValue;
+
+            if (dial->ccShare && (max > 0)) {
+                uint32_t first = ((displayValue * 128) + max - 1) / max;               // notes §108
+                uint32_t last  = ((((displayValue + 1) * 128) + max - 1) / max) - 1;
+
+                wireValue = (uint8_t)(((first + last) / 2 > 127) ? 127 : (first + last) / 2);
+            }
 
             if (sweepInFlight) {
                 // Defer — see gPendingCcDial's own comment above.

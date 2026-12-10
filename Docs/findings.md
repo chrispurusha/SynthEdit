@@ -4,6 +4,22 @@ Completed work, measurements, and the traps that cost real time.
 One entry per finding, newest first.
 
 
+2026-12-10  NORD LEAD 3: A LAYOUT GENERATED FROM NL3ALIKE, CHECKED ON THE INSTRUMENT (TM-1, CH 2)
+------------------------------------------------------------------------------------------------------
+layouts/nl3.txt: Nl3Alike's pages and sections (bar its GLOBAL plug-in page), 112 dials, 61 with a controller,
+every one with its field in the program dump. Two generic layout features were added for it:
+- `dumpFormat bitstream` (panelConfig.h notes §62, synthComms.c notes §107): the reply matched by its command
+  byte (20), the payload from byte 41 read as a stream of 7-bit bytes into a 191-byte body, fields most significant
+  bit first, the name plain bytes at 7. Sync reads "TD Style Lead" and all 111 fields.
+- `ccShare` (panelConfig.h notes §63, synthComms.c notes §108): the instrument divides 0-127 into equal shares for
+  every switch and the filter type, and for Vibrato Amount, which it stores 0-100 (CC 1 stores 0, 2 stores 1, 33
+  stores 26, 127 stores 100). Sent as the middle of the share, read back by share.
+Every controller dial was set one step off and read back from a fresh dump, then restored: all 60 agree.
+`supportsKorgProgramDump no` is needed, or connecting starts the Korg name sweep against the NL3.
+TRAP: a stray CC on channel 11 from another source on the TM-1 made the app "auto-detect" channel 11 (midiComms.c
+notes §22) and send every edit there - the edits looked accepted and the dump showed none of them. Fixed:
+`channelDetect no` (panelConfig.h notes §64) keeps the layout's channel; nl3.txt has it.
+
 2026-12-10  Z1: HARDWARE CHECKS ON THE TM-1 (SELECTOR 1, CH 4)
 ------------------------------------------------------------------------------------------------------
 Driven through the backdoor, which gained NAV <delta> (the Prev/Next buttons) and a name/program/certainty
