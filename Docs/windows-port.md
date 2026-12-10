@@ -33,6 +33,10 @@ architecture into `build-*/deps`; `-Clean` / `--clean` builds them again.
 Both scripts read that one file. A new source file in either folder needs nothing doing here. SynthLib
 is compiled from source: Windows does not use `libSynthLib.a` (`SynthLib/Docs/build.md`).
 
+**Icon.** `platform/windows/app.rc` puts `appIcon.ico` (16-256 px, made from the same artwork as the
+Mac's AppIcon) into the exe as `GLFW_ICON`, the name GLFW loads for the window, so Explorer, the title
+bar and the taskbar all show it. Both scripts run windres on it and link the result.
+
 The Mac script was written on Windows; it first ran on the Mac on 2026-11-07, building both
 architectures through `do-release-windows` (it had been committed without its executable bit).
 

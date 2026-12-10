@@ -10,7 +10,6 @@ CT (priority order)
 - Minitaur: look at Moog's own Minitaur editor for ideas (CT 2026-12-10) - which parameters it shows and how it groups them, as ideas only; nothing from it goes into the public repo
 - Minitaur CC map editing (idea): Moog's "Set MIDI CC Map" SysEx (F0 04 08 18, findings 2026-12-10) - read only from Moog's own zip, never sent until the format is confirmed; could let the app restore a factory map
 - Next week (CT 2026-12-10): optimisations and architecture improvements across the projects, and code shared into SynthLib (the parts reader, layout parsing, MIDI port choice) - see SynthLib/TODO.md
-- App icon still reads "Synth Edit" (CT 2026-12-08): asking the original creator for a SynthPatchLibEdit version (Resources/Assets.xcassets AppIcon; the Windows exe has none yet)
 - The to test items below, need to go into a to-test.md, similar to G2-Edit.
 - Corruption on Voyager panel - corrupted name string. Possible when merging MIDI note data from Ableton whilst changing parameters.
 - Pulse 2: layouts/pulse2.txt is generated from Pulse2Alike (2026-12-10) and reads and writes the edit buffer whole. Still to do: controllers for live edits (every parameter has one - from Waldorf's published CC chart, repo is public), so a knob moves the sound at once rather than as a whole sound every 0.5 s

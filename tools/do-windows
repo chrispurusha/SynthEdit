@@ -117,6 +117,8 @@ for ARCH in $ARCHS; do
     done
     wait
     for o in $OBJECTS; do [[ -f $o ]] || { echo "error: compile failed for ${o:t}" >&2; exit 1; }; done
+    OBJECTS+=($OBJ/app.res.o)    # the icon
+    $LLVM_MINGW/bin/$TRIPLE-windres -I $WIN -O coff $WIN/app.rc -o $OBJECTS[-1]
 
     EXE=$OUT/SynthPatchLibEdit.exe
     $CXX -static -o $EXE $OBJECTS $OUT/deps/libglfw3.a $OUT/deps/libfreetype.a \

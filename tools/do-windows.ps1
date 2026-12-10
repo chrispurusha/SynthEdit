@@ -58,9 +58,13 @@ foreach ($s in $sources) {
 }
 Invoke-Compile $jobs
 
+$res = "$obj\app.res.o"    # the icon
+& "$($t.Llvm)\bin\$($t.Triple)-windres.exe" -I $win -O coff "$win\app.rc" -o $res
+if ($LASTEXITCODE) { throw 'windres failed' }
+
 $exe = "$($t.Out)\SynthPatchLibEdit.exe"
 $gui = @(if (-not $Debug) { '-mwindows' })    # a Release .exe opens no console window
-& $t.CXX -static -o $exe @($jobs | ForEach-Object Obj) $libs `
+& $t.CXX -static -o $exe @($jobs | ForEach-Object Obj) $res $libs `
     -lopengl32 -lgdi32 -luser32 -lshell32 -lole32 -lcomdlg32 -lwinmm -lpthread @gui
 if ($LASTEXITCODE) { throw 'link failed' }
 
