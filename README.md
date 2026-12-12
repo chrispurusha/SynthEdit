@@ -11,8 +11,12 @@ It was called SynthEdit until December 2026. Settings carry over on the first la
 | Korg Z1 | The most complete: every Program, Multi Set, Arpeggio pattern and Global/MIDI parameter on its own page, envelope and key-track graphs you can drag, an arpeggio step grid, patch names, Prev/Next across both banks, and backup/restore of programs |
 | Moog Voyager | Most controls checked on the hardware, patch names, Prev/Next, backup/restore |
 | Korg Kronos | Live sync and every AL-1 parameter in EXi slot 1; only Filter A/B Cutoff in slot 2 |
-| Moog Minitaur | State request confirmed on the hardware; most of the CC map checked, the rest not yet |
-| Novation Supernova II | Identity and a few CCs (filter cutoff and resonance); no SysEx yet |
+| Novation Supernova II | Every program parameter (162 dials on the same pages as Sn2Alike), read from a program dump and checked against a backup; an edit sends the whole program to the edit buffer, never to memory; banks A-H followed in both directions |
+| Nord Lead 3 | 112 dials, read from a program dump; the 61 with a controller edit the sound live and are checked on the instrument, the rest are read-only for now; slot A only |
+| Waldorf Pulse 2 | All 85 sound parameters on its own USB port, read from the edit buffer and checked on the instrument; an edit sends the whole sound back to the edit buffer, never to a memory slot |
+| Moog Minitaur | 37 controls from Moog's published controller chart, read from one state request and each checked on the instrument; Legato Glide unconfirmed |
+
+The Supernova II, Nord Lead 3 and Pulse 2 layouts are generated from the matching plug-ins in [AllAlike](https://github.com/chrispurusha/AllAlike), so their parameter maps are shared.
 
 ## Still to do
 
@@ -45,11 +49,25 @@ What a user would notice is missing, by synth. Things built but not yet tried on
 - Store and bank operations (only the edit buffer today)
 - Pitch intensities show the raw value rather than the Kronos's own -48.00..+48.00
 
-**Moog Minitaur** - the rest of the CC map to check on the hardware.
+**Novation Supernova II**
+- Store to a memory slot and bank backup (only the edit buffer is written today)
+- The panel restyled to match the plug-ins (two-option buttons, values in units)
 
-**Novation Supernova II** - SysEx: patch dumps, names and the full parameter set.
+**Nord Lead 3**
+- Slots B-D (each its own sound and MIDI channel)
+- The 51 parameters with no controller: send them as a whole program
+- Store to a memory location, bank backup, names
 
-**Waldorf Pulse 2** - planned: a layout from Waldorf's published CC table, and sound dumps.
+**Waldorf Pulse 2**
+- Controllers for live edits (today a change goes as a whole sound every half second)
+- Sound dumps: request and save single sounds and all sounds as `.syx`
+
+**Moog Minitaur**
+- Legato Glide (CC 83), and the controllers the instrument answers that the chart does not name (26, 31, 64, 80, 85, 103-106, 112)
+- Presets (128, by program change) and the panel restyle
+
+**All synths, later**
+- Layouts for the Virus TI (from TiAlike) and the Korg Prophecy (from ProphAlike)
 
 **Windows (experimental)**
 - Reconnect MIDI after the PC sleeps
